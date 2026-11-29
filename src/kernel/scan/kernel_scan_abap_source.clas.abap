@@ -102,6 +102,10 @@ CLASS kernel_scan_abap_source IMPLEMENTATION.
 
   METHOD call_internal.
 
+    DATA lv_source TYPE string.
+
+    lv_source = source.
+
 * build tokens in sequence of occurence in the source
 * take care of chained statements
     pass1(
@@ -109,7 +113,7 @@ CLASS kernel_scan_abap_source IMPLEMENTATION.
         et_tokens     = et_stokesx
         et_statements = et_sstmnt
       CHANGING
-        source        = source ).
+        source        = lv_source ).
 
 * move comment tokens and add/change statements to comment type
     pass2(
