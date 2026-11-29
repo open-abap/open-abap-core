@@ -8,7 +8,7 @@ CLASS cl_abap_conv_out_ce DEFINITION PUBLIC.
           endian      TYPE string OPTIONAL
           replacement TYPE string OPTIONAL
         RETURNING
-          VALUE(ret)  TYPE REF TO cl_abap_conv_out_ce.
+          VALUE(conv) TYPE REF TO cl_abap_conv_out_ce.
 
     CLASS-METHODS
       uccpi
@@ -52,14 +52,14 @@ ENDCLASS.
 
 CLASS cl_abap_conv_out_ce IMPLEMENTATION.
   METHOD create.
-    CREATE OBJECT ret.
+    CREATE OBJECT conv.
     CASE encoding.
       WHEN 'UTF-8' OR ''.
-        ret->mv_js_encoding = 'utf8'.
+        conv->mv_js_encoding = 'utf8'.
       WHEN '4103' OR 'UTF-16LE'.
-        ret->mv_js_encoding = 'utf16le'.
+        conv->mv_js_encoding = 'utf16le'.
       WHEN 'ISO-8859-1' OR '1100'.
-        ret->mv_js_encoding = 'latin1'.
+        conv->mv_js_encoding = 'latin1'.
       WHEN OTHERS.
         ASSERT 1 = 'not supported'.
     ENDCASE.

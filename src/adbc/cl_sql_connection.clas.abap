@@ -4,24 +4,24 @@ CLASS cl_sql_connection DEFINITION PUBLIC.
 
     CLASS-METHODS get_connection
       IMPORTING
-        con_name          TYPE clike OPTIONAL
-        sharable          TYPE abap_bool DEFAULT abap_false
+        con_name       TYPE clike OPTIONAL
+        sharable       TYPE abap_bool DEFAULT abap_false
       PREFERRED PARAMETER con_name
       RETURNING
-        VALUE(connection) TYPE REF TO cl_sql_connection.
+        VALUE(con_ref) TYPE REF TO cl_sql_connection.
 
     " added in 7.53
     CLASS-METHODS get_abap_connection
       IMPORTING
-        con_name          TYPE clike
+        con_name       TYPE clike
       RETURNING
-        VALUE(connection) TYPE REF TO cl_sql_connection.
+        VALUE(con_ref) TYPE REF TO cl_sql_connection.
 
     METHODS create_statement
       IMPORTING
         tab_name_for_trace TYPE tabname OPTIONAL
       RETURNING
-        VALUE(statement)   TYPE REF TO cl_sql_statement.
+        VALUE(stmt_ref)    TYPE REF TO cl_sql_statement.
 
     METHODS get_con_name
       RETURNING
@@ -59,18 +59,18 @@ CLASS cl_sql_connection IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD create_statement.
-    CREATE OBJECT statement EXPORTING con_ref = me.
+    CREATE OBJECT stmt_ref EXPORTING con_ref = me.
   ENDMETHOD.
 
   METHOD get_connection.
     " only supported for now,
     ASSERT sharable = abap_true.
-    CREATE OBJECT connection.
-    connection->mv_con_name = con_name.
+    CREATE OBJECT con_ref.
+    con_ref->mv_con_name = con_name.
   ENDMETHOD.
 
   METHOD get_abap_connection.
-    connection = get_connection(
+    con_ref = get_connection(
       con_name = con_name
       sharable = abap_true ).
   ENDMETHOD.

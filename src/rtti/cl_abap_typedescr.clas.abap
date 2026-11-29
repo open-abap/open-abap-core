@@ -3,8 +3,8 @@ CLASS cl_abap_typedescr DEFINITION PUBLIC.
   PUBLIC SECTION.
     CLASS-METHODS
       describe_by_data
-        IMPORTING p_data      TYPE any
-        RETURNING VALUE(type) TYPE REF TO cl_abap_typedescr.
+        IMPORTING p_data             TYPE any
+        RETURNING VALUE(p_descr_ref) TYPE REF TO cl_abap_typedescr.
 
     CLASS-METHODS
       describe_by_name
@@ -44,7 +44,7 @@ CLASS cl_abap_typedescr DEFINITION PUBLIC.
     METHODS
       get_relative_name
         RETURNING
-          VALUE(name) TYPE string.
+          VALUE(p_relative_name) TYPE string.
 
     METHODS
       is_ddic_type
@@ -245,7 +245,7 @@ CLASS cl_abap_typedescr IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD get_relative_name.
-    name = relative_name.
+    p_relative_name = relative_name.
   ENDMETHOD.
 
   METHOD get_ddic_header.
@@ -356,7 +356,7 @@ CLASS cl_abap_typedescr IMPLEMENTATION.
     lv_type_id = get_type_id( p_data ).
     READ TABLE gt_cache INTO ls_cache WITH TABLE KEY type_id = lv_type_id.
     IF sy-subrc = 0.
-      type = ls_cache-descr.
+      p_descr_ref = ls_cache-descr.
       RETURN.
     ENDIF.
 
@@ -371,110 +371,110 @@ CLASS cl_abap_typedescr IMPLEMENTATION.
 * These are the constructor names from the js runtime
     CASE lv_name.
       WHEN 'Integer'.
-        CREATE OBJECT type TYPE cl_abap_elemdescr.
-        type->type_kind = typekind_int.
-        type->kind = kind_elem.
-        type->length = 4.
-        lo_elem ?= type.
+        CREATE OBJECT p_descr_ref TYPE cl_abap_elemdescr.
+        p_descr_ref->type_kind = typekind_int.
+        p_descr_ref->kind = kind_elem.
+        p_descr_ref->length = 4.
+        lo_elem ?= p_descr_ref.
         lo_elem->output_length = 11.
-        type->absolute_name = 'I'.
+        p_descr_ref->absolute_name = 'I'.
       WHEN 'Integer8'.
-        CREATE OBJECT type TYPE cl_abap_elemdescr.
-        type->type_kind = typekind_int8.
-        type->kind = kind_elem.
-        type->length = 8.
-        lo_elem ?= type.
+        CREATE OBJECT p_descr_ref TYPE cl_abap_elemdescr.
+        p_descr_ref->type_kind = typekind_int8.
+        p_descr_ref->kind = kind_elem.
+        p_descr_ref->length = 8.
+        lo_elem ?= p_descr_ref.
         lo_elem->output_length = 20.
-        type->absolute_name = 'INT8'.
+        p_descr_ref->absolute_name = 'INT8'.
       WHEN 'Numc'.
-        CREATE OBJECT type TYPE cl_abap_elemdescr.
-        type->type_kind = typekind_num.
-        type->kind = kind_elem.
-        type->length = lv_length * 2.
-        lo_elem ?= type.
+        CREATE OBJECT p_descr_ref TYPE cl_abap_elemdescr.
+        p_descr_ref->type_kind = typekind_num.
+        p_descr_ref->kind = kind_elem.
+        p_descr_ref->length = lv_length * 2.
+        lo_elem ?= p_descr_ref.
         lo_elem->output_length = lv_length.
       WHEN 'Hex' OR 'HexUInt8'.
-        CREATE OBJECT type TYPE cl_abap_elemdescr.
-        type->type_kind = typekind_hex.
-        type->kind = kind_elem.
-        type->length = lv_length.
-        lo_elem ?= type.
+        CREATE OBJECT p_descr_ref TYPE cl_abap_elemdescr.
+        p_descr_ref->type_kind = typekind_hex.
+        p_descr_ref->kind = kind_elem.
+        p_descr_ref->length = lv_length.
+        lo_elem ?= p_descr_ref.
         lo_elem->output_length = lv_length * 2.
       WHEN 'Date'.
-        CREATE OBJECT type TYPE cl_abap_elemdescr.
-        type->type_kind = typekind_date.
-        type->kind = kind_elem.
-        type->length = 16.
-        lo_elem ?= type.
+        CREATE OBJECT p_descr_ref TYPE cl_abap_elemdescr.
+        p_descr_ref->type_kind = typekind_date.
+        p_descr_ref->kind = kind_elem.
+        p_descr_ref->length = 16.
+        lo_elem ?= p_descr_ref.
         lo_elem->output_length = 8.
-        type->absolute_name = 'D'.
+        p_descr_ref->absolute_name = 'D'.
       WHEN 'Packed'.
-        CREATE OBJECT type TYPE cl_abap_elemdescr.
-        type->type_kind = typekind_packed.
-        type->kind = kind_elem.
-        type->length = lv_length.
-        type->decimals = lv_decimals.
-        lo_elem ?= type.
+        CREATE OBJECT p_descr_ref TYPE cl_abap_elemdescr.
+        p_descr_ref->type_kind = typekind_packed.
+        p_descr_ref->kind = kind_elem.
+        p_descr_ref->length = lv_length.
+        p_descr_ref->decimals = lv_decimals.
+        lo_elem ?= p_descr_ref.
         lo_elem->output_length = lv_length * 2.
         IF lv_decimals > 0.
           lo_elem->output_length = lo_elem->output_length + 1.
         ENDIF.
       WHEN 'Time'.
-        CREATE OBJECT type TYPE cl_abap_elemdescr.
-        type->type_kind = typekind_time.
-        type->kind = kind_elem.
-        type->length = 12.
-        lo_elem ?= type.
+        CREATE OBJECT p_descr_ref TYPE cl_abap_elemdescr.
+        p_descr_ref->type_kind = typekind_time.
+        p_descr_ref->kind = kind_elem.
+        p_descr_ref->length = 12.
+        lo_elem ?= p_descr_ref.
         lo_elem->output_length = 6.
-        type->absolute_name = 'T'.
+        p_descr_ref->absolute_name = 'T'.
       WHEN 'Float'.
-        CREATE OBJECT type TYPE cl_abap_elemdescr.
-        type->type_kind = typekind_float.
-        type->kind = kind_elem.
-        type->length = 8.
-        lo_elem ?= type.
+        CREATE OBJECT p_descr_ref TYPE cl_abap_elemdescr.
+        p_descr_ref->type_kind = typekind_float.
+        p_descr_ref->kind = kind_elem.
+        p_descr_ref->length = 8.
+        lo_elem ?= p_descr_ref.
         lo_elem->output_length = 24.
-        type->absolute_name = 'F'.
+        p_descr_ref->absolute_name = 'F'.
       WHEN 'DecFloat34'.
-        CREATE OBJECT type TYPE cl_abap_elemdescr.
-        type->type_kind = typekind_decfloat34.
-        type->kind = kind_elem.
+        CREATE OBJECT p_descr_ref TYPE cl_abap_elemdescr.
+        p_descr_ref->type_kind = typekind_decfloat34.
+        p_descr_ref->kind = kind_elem.
       WHEN 'Structure'.
         lo_struct = cl_abap_structdescr=>construct_from_data( p_data ).
-        type ?= lo_struct.
+        p_descr_ref ?= lo_struct.
         IF is_deep( lo_struct ) = abap_true.
-          type->type_kind = typekind_struct2.
+          p_descr_ref->type_kind = typekind_struct2.
         ELSE.
-          type->type_kind = typekind_struct1.
+          p_descr_ref->type_kind = typekind_struct1.
         ENDIF.
-        type->kind = kind_struct.
+        p_descr_ref->kind = kind_struct.
       WHEN 'Table' OR 'HashedTable'.
-        type ?= cl_abap_tabledescr=>construct_from_data( p_data ).
-        type->type_kind = typekind_table.
-        type->kind = kind_table.
-        type->length = 8. " yea, well, because it is. Pointer size?
+        p_descr_ref ?= cl_abap_tabledescr=>construct_from_data( p_data ).
+        p_descr_ref->type_kind = typekind_table.
+        p_descr_ref->kind = kind_table.
+        p_descr_ref->length = 8. " yea, well, because it is. Pointer size?
       WHEN 'XString'.
-        CREATE OBJECT type TYPE cl_abap_elemdescr.
-        type->type_kind = typekind_xstring.
-        type->kind = kind_elem.
-        type->length = 8.
-        type->absolute_name = 'XSTRING'.
+        CREATE OBJECT p_descr_ref TYPE cl_abap_elemdescr.
+        p_descr_ref->type_kind = typekind_xstring.
+        p_descr_ref->kind = kind_elem.
+        p_descr_ref->length = 8.
+        p_descr_ref->absolute_name = 'XSTRING'.
       WHEN 'String'.
-        CREATE OBJECT type TYPE cl_abap_elemdescr.
-        type->type_kind = typekind_string.
-        type->kind = kind_elem.
-        type->length = 8.
-        type->absolute_name = 'STRING'.
+        CREATE OBJECT p_descr_ref TYPE cl_abap_elemdescr.
+        p_descr_ref->type_kind = typekind_string.
+        p_descr_ref->kind = kind_elem.
+        p_descr_ref->length = 8.
+        p_descr_ref->absolute_name = 'STRING'.
       WHEN 'Character'.
-        CREATE OBJECT type TYPE cl_abap_elemdescr.
-        type->type_kind = typekind_char.
-        type->kind = kind_elem.
-        type->length = lv_length * 2.
-        lo_elem ?= type.
+        CREATE OBJECT p_descr_ref TYPE cl_abap_elemdescr.
+        p_descr_ref->type_kind = typekind_char.
+        p_descr_ref->kind = kind_elem.
+        p_descr_ref->length = lv_length * 2.
+        lo_elem ?= p_descr_ref.
         lo_elem->output_length = lv_length.
       WHEN 'FieldSymbol'.
         WRITE '@KERNEL lv_name = p_data.getPointer();'.
-        type = describe_by_data( lv_name ).
+        p_descr_ref = describe_by_data( lv_name ).
         RETURN.
       WHEN 'ABAPObject'.
         IF p_data IS INITIAL.
@@ -498,13 +498,13 @@ CLASS cl_abap_typedescr IMPLEMENTATION.
           lo_referenced = describe_by_object_ref( p_data ).
         ENDIF.
 
-        type = cl_abap_refdescr=>create( lo_referenced ).
-        type->type_kind = typekind_oref.
-        type->kind = kind_ref.
+        p_descr_ref = cl_abap_refdescr=>create( lo_referenced ).
+        p_descr_ref->type_kind = typekind_oref.
+        p_descr_ref->kind = kind_ref.
       WHEN 'UTCLong'.
-        CREATE OBJECT type TYPE cl_abap_elemdescr.
-        type->type_kind = typekind_utclong.
-        type->kind = kind_elem.
+        CREATE OBJECT p_descr_ref TYPE cl_abap_elemdescr.
+        p_descr_ref->type_kind = typekind_utclong.
+        p_descr_ref->kind = kind_elem.
       WHEN 'DataReference'.
         IF lv_generic = abap_true.
           " the generic type data is described as an elementary type
@@ -516,9 +516,9 @@ CLASS cl_abap_typedescr IMPLEMENTATION.
           WRITE '@KERNEL lv_any = p_data.type;'.
           lo_referenced = describe_by_data( lv_any ).
         ENDIF.
-        type = cl_abap_refdescr=>create( lo_referenced ).
-        type->type_kind = typekind_dref.
-        type->kind = kind_ref.
+        p_descr_ref = cl_abap_refdescr=>create( lo_referenced ).
+        p_descr_ref->type_kind = typekind_dref.
+        p_descr_ref->kind = kind_ref.
       WHEN OTHERS.
         WRITE / lv_name.
         ASSERT 1 = 'todo_cl_abap_typedescr'.
@@ -530,38 +530,38 @@ CLASS cl_abap_typedescr IMPLEMENTATION.
     WRITE '@KERNEL lv_convexit.set(p_data.getConversionExit ? p_data.getConversionExit() || "" : "");'.
     WRITE '@KERNEL lv_qualified.set(p_data.getQualifiedName ? p_data.getQualifiedName() || "" : "");'.
 
-    type->internal_qualified_name = lv_qualified.
-    type->internal_ddic_name = lv_ddicname.
+    p_descr_ref->internal_qualified_name = lv_qualified.
+    p_descr_ref->internal_ddic_name = lv_ddicname.
 
     IF lv_qualified NA '-'.
-      type->absolute_name = lv_qualified.
+      p_descr_ref->absolute_name = lv_qualified.
     ELSEIF lv_ddicname <> ''.
-      type->absolute_name = lv_ddicname.
+      p_descr_ref->absolute_name = lv_ddicname.
     ENDIF.
 
 * this is not completely correct, local type names and ddic names might overlap, but will work for now,
 * todo: use/check getDDICName() in the future,
-    WRITE '@KERNEL if(abap.DDIC[type.get().absolute_name.get().toUpperCase().trimEnd()]) { type.get().ddic.set("X"); }'.
+    WRITE '@KERNEL if(abap.DDIC[p_descr_ref.get().absolute_name.get().toUpperCase().trimEnd()]) { p_descr_ref.get().ddic.set("X"); }'.
 
-    TRANSLATE type->absolute_name TO UPPER CASE.
-    TRANSLATE type->relative_name TO UPPER CASE.
+    TRANSLATE p_descr_ref->absolute_name TO UPPER CASE.
+    TRANSLATE p_descr_ref->relative_name TO UPPER CASE.
 
-    IF type->absolute_name = 'ABAP_BOOL'.
-      type->relative_name = 'ABAP_BOOL'.
-      type->absolute_name = '\TYPE-POOL=ABAP\TYPE=ABAP_BOOL'.
-    ELSEIF type->absolute_name IS INITIAL.
+    IF p_descr_ref->absolute_name = 'ABAP_BOOL'.
+      p_descr_ref->relative_name = 'ABAP_BOOL'.
+      p_descr_ref->absolute_name = '\TYPE-POOL=ABAP\TYPE=ABAP_BOOL'.
+    ELSEIF p_descr_ref->absolute_name IS INITIAL.
       gv_counter = gv_counter + 1.
-      type->absolute_name = '\TYPE=%_T000000000000000' && gv_counter.
-    ELSEIF type->absolute_name CS '=>'.
-      SPLIT type->absolute_name AT '=>' INTO lv_prefix type->absolute_name.
-      type->relative_name = type->absolute_name.
-      type->absolute_name = '\CLASS=' && lv_prefix && '\TYPE=' && type->absolute_name.
-    ELSEIF type->type_kind = typekind_oref.
-      type->relative_name = type->absolute_name.
-      type->absolute_name = '\CLASS=' && type->absolute_name.
+      p_descr_ref->absolute_name = '\TYPE=%_T000000000000000' && gv_counter.
+    ELSEIF p_descr_ref->absolute_name CS '=>'.
+      SPLIT p_descr_ref->absolute_name AT '=>' INTO lv_prefix p_descr_ref->absolute_name.
+      p_descr_ref->relative_name = p_descr_ref->absolute_name.
+      p_descr_ref->absolute_name = '\CLASS=' && lv_prefix && '\TYPE=' && p_descr_ref->absolute_name.
+    ELSEIF p_descr_ref->type_kind = typekind_oref.
+      p_descr_ref->relative_name = p_descr_ref->absolute_name.
+      p_descr_ref->absolute_name = '\CLASS=' && p_descr_ref->absolute_name.
     ELSE.
-      type->relative_name = type->absolute_name.
-      type->absolute_name = '\TYPE=' && type->absolute_name.
+      p_descr_ref->relative_name = p_descr_ref->absolute_name.
+      p_descr_ref->absolute_name = '\TYPE=' && p_descr_ref->absolute_name.
     ENDIF.
 
     IF lv_convexit <> ''.
@@ -570,7 +570,7 @@ CLASS cl_abap_typedescr IMPLEMENTATION.
 
     INSERT VALUE #(
       type_id = lv_type_id
-      descr   = type ) INTO TABLE gt_cache.
+      descr   = p_descr_ref ) INTO TABLE gt_cache.
 
   ENDMETHOD.
 
