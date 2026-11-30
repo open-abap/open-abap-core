@@ -21,6 +21,9 @@ CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS get_ddic_field_text FOR TESTING RAISING cx_static_check.
     METHODS get_ddic_field_leng_ddic FOR TESTING RAISING cx_static_check.
     METHODS get_ddic_field_leng_builtin FOR TESTING RAISING cx_static_check.
+    METHODS get_ddic_field_labels FOR TESTING RAISING cx_static_check.
+    METHODS get_ddic_field_label_lengths FOR TESTING RAISING cx_static_check.
+    METHODS get_ddic_field_no_labels FOR TESTING RAISING cx_static_check.
     METHODS get_p_basic FOR TESTING RAISING cx_static_check.
 
 ENDCLASS.
@@ -306,6 +309,61 @@ CLASS ltcl_test IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       act = ls_dfies-leng
       exp = 16 ).
+  ENDMETHOD.
+
+  METHOD get_ddic_field_labels.
+    DATA lo_element TYPE REF TO cl_abap_elemdescr.
+    DATA ls_dfies   TYPE dfies.
+    lo_element ?= cl_abap_elemdescr=>describe_by_name( 'PROGNAME' ).
+    ls_dfies = lo_element->get_ddic_field( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_dfies-fieldtext
+      exp = 'ABAP Program Name' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_dfies-scrtext_s
+      exp = 'Program' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_dfies-scrtext_m
+      exp = 'Program Name' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_dfies-scrtext_l
+      exp = 'ABAP Program Name' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_dfies-reptext
+      exp = 'Program' ).
+  ENDMETHOD.
+
+  METHOD get_ddic_field_label_lengths.
+    DATA lo_element TYPE REF TO cl_abap_elemdescr.
+    DATA ls_dfies   TYPE dfies.
+    lo_element ?= cl_abap_elemdescr=>describe_by_name( 'PROGNAME' ).
+    ls_dfies = lo_element->get_ddic_field( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_dfies-headlen
+      exp = 40 ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_dfies-scrlen1
+      exp = 10 ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_dfies-scrlen2
+      exp = 20 ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_dfies-scrlen3
+      exp = 40 ).
+  ENDMETHOD.
+
+  METHOD get_ddic_field_no_labels.
+    DATA lo_element TYPE REF TO cl_abap_elemdescr.
+    DATA ls_dfies   TYPE dfies.
+    DATA lv_char    TYPE c LENGTH 10.
+    lo_element ?= cl_abap_typedescr=>describe_by_data( lv_char ).
+    ls_dfies = lo_element->get_ddic_field( ).
+    cl_abap_unit_assert=>assert_initial( ls_dfies-scrtext_s ).
+    cl_abap_unit_assert=>assert_initial( ls_dfies-scrtext_m ).
+    cl_abap_unit_assert=>assert_initial( ls_dfies-scrtext_l ).
+    cl_abap_unit_assert=>assert_initial( ls_dfies-reptext ).
+    cl_abap_unit_assert=>assert_initial( ls_dfies-headlen ).
+    cl_abap_unit_assert=>assert_initial( ls_dfies-scrlen1 ).
   ENDMETHOD.
 
   METHOD get_ddic_field2.

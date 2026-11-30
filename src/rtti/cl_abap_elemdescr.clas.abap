@@ -147,7 +147,21 @@ CLASS cl_abap_elemdescr IMPLEMENTATION.
 
     IF edit_mask CP '==*'.
       p_flddescr-convexit = edit_mask+2.
+    ELSE.
+      WRITE '@KERNEL p_flddescr.get().convexit.set(abap.DDIC[this.relative_name.get()]?.conversionExit || "");'.
     ENDIF.
+
+* field labels of the data element, and their maximum lengths
+    WRITE '@KERNEL const texts = abap.DDIC[this.relative_name.get()]?.texts || {};'.
+    WRITE '@KERNEL p_flddescr.get().scrtext_s.set(texts.short || "");'.
+    WRITE '@KERNEL p_flddescr.get().scrtext_m.set(texts.medium || "");'.
+    WRITE '@KERNEL p_flddescr.get().scrtext_l.set(texts.long || "");'.
+    WRITE '@KERNEL p_flddescr.get().reptext.set(texts.heading || "");'.
+    WRITE '@KERNEL const textLengths = abap.DDIC[this.relative_name.get()]?.textLengths || {};'.
+    WRITE '@KERNEL p_flddescr.get().scrlen1.set(textLengths.short ?? 0);'.
+    WRITE '@KERNEL p_flddescr.get().scrlen2.set(textLengths.medium ?? 0);'.
+    WRITE '@KERNEL p_flddescr.get().scrlen3.set(textLengths.long ?? 0);'.
+    WRITE '@KERNEL p_flddescr.get().headlen.set(textLengths.heading ?? 0);'.
   ENDMETHOD.
 
   METHOD ddic_length_from_typekind.

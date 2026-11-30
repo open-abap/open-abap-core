@@ -3,6 +3,8 @@ CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
   PRIVATE SECTION.
     METHODS test01 FOR TESTING RAISING cx_static_check.
     METHODS get_ddic_field_list FOR TESTING RAISING cx_static_check.
+    METHODS get_ddic_field_list_labels FOR TESTING RAISING cx_static_check.
+    METHODS get_ddic_field_list_builtin FOR TESTING RAISING cx_static_check.
     METHODS is_ddic_type FOR TESTING RAISING cx_static_check.
     METHODS get_component_type FOR TESTING RAISING cx_static_check.
     METHODS get_component_type_not_found FOR TESTING RAISING cx_static_check.
@@ -143,6 +145,69 @@ CLASS ltcl_test IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       act = sy-subrc
       exp = 4 ).
+  ENDMETHOD.
+
+  METHOD get_ddic_field_list_labels.
+* the labels of the data element of each field
+    DATA struct      TYPE REF TO cl_abap_structdescr.
+    DATA lt_ddfields TYPE ddfields.
+    DATA ls_ddfields LIKE LINE OF lt_ddfields.
+
+    struct ?= cl_abap_typedescr=>describe_by_name( 'BAPIRET2' ).
+    lt_ddfields = struct->get_ddic_field_list( ).
+
+    READ TABLE lt_ddfields INTO ls_ddfields WITH KEY fieldname = 'LOG_NO'.
+    cl_abap_unit_assert=>assert_subrc( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_ddfields-rollname
+      exp = 'BALOGNR' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_ddfields-scrtext_m
+      exp = 'BALOGNR' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_ddfields-reptext
+      exp = 'BALOGNR' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_ddfields-scrlen2
+      exp = 15 ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_ddfields-scrlen3
+      exp = 20 ).
+  ENDMETHOD.
+
+  METHOD get_ddic_field_list_builtin.
+* a field typed with a built-in type takes its text from the field, it has no data element
+    DATA struct      TYPE REF TO cl_abap_structdescr.
+    DATA lt_ddfields TYPE ddfields.
+    DATA ls_ddfields LIKE LINE OF lt_ddfields.
+
+    struct ?= cl_abap_typedescr=>describe_by_name( 'TDEVC' ).
+    lt_ddfields = struct->get_ddic_field_list( ).
+    READ TABLE lt_ddfields INTO ls_ddfields WITH KEY fieldname = 'PDEVCLASS'.
+    cl_abap_unit_assert=>assert_subrc( ).
+    cl_abap_unit_assert=>assert_initial( ls_ddfields-rollname ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_ddfields-fieldtext
+      exp = 'Transport Layer' ).
+    cl_abap_unit_assert=>assert_initial( ls_ddfields-scrtext_m ).
+
+* not only character fields
+    struct ?= cl_abap_typedescr=>describe_by_name( 'X030L' ).
+    lt_ddfields = struct->get_ddic_field_list( ).
+    READ TABLE lt_ddfields INTO ls_ddfields WITH KEY fieldname = 'FLDCNT'.
+    cl_abap_unit_assert=>assert_subrc( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_ddfields-inttype
+      exp = 'X' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_ddfields-fieldtext
+      exp = 'Number of table fields' ).
+* the same built-in type with another text
+    READ TABLE lt_ddfields INTO ls_ddfields WITH KEY fieldname = 'KEYLEN'.
+    cl_abap_unit_assert=>assert_subrc( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_ddfields-fieldtext
+      exp = 'Length of Table Key in Bytes' ).
   ENDMETHOD.
 
   METHOD get_ddic_field_list.
