@@ -25,7 +25,7 @@ CLASS cl_abap_tabledescr DEFINITION PUBLIC INHERITING FROM cl_abap_datadescr.
 
     METHODS get_table_line_type
       RETURNING
-        VALUE(type) TYPE REF TO cl_abap_datadescr.
+        VALUE(p_descr_ref) TYPE REF TO cl_abap_datadescr.
 
     CLASS-METHODS get
       IMPORTING
@@ -198,6 +198,6 @@ CLASS cl_abap_tabledescr IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD get_table_line_type.
-    type ?= mo_line_type.
+    p_descr_ref ?= mo_line_type.
   ENDMETHOD.
 ENDCLASS.
