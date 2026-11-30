@@ -6,9 +6,9 @@ CLASS cl_sql_statement DEFINITION PUBLIC.
 
     METHODS execute_update
       IMPORTING
-        statement           TYPE string
+        statement             TYPE string
       RETURNING
-        VALUE(rows_updated) TYPE i
+        VALUE(rows_processed) TYPE i
       RAISING
         cx_sql_exception.
 

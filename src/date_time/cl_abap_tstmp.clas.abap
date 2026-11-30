@@ -18,17 +18,17 @@ CLASS cl_abap_tstmp DEFINITION PUBLIC.
 
     CLASS-METHODS add
       IMPORTING
-        tstmp       TYPE p
-        secs        TYPE numeric
+        tstmp          TYPE p
+        secs           TYPE numeric
       RETURNING
-        VALUE(time) TYPE tzntstmpl.
+        VALUE(r_tstmp) TYPE tzntstmpl.
 
     CLASS-METHODS subtractsecs
       IMPORTING
-        tstmp       TYPE p
-        secs        TYPE numeric
+        tstmp          TYPE p
+        secs           TYPE numeric
       RETURNING
-        VALUE(time) TYPE tzntstmpl.
+        VALUE(r_tstmp) TYPE tzntstmpl.
 
     CLASS-METHODS td_add
       IMPORTING
@@ -273,13 +273,13 @@ CLASS cl_abap_tstmp IMPLEMENTATION.
 
     lv_frac = |{ lv_part }|.
     SPLIT lv_frac AT '.' INTO str lv_frac.
-    time = |{ lv_digits }.{ lv_frac }|.
+    r_tstmp = |{ lv_digits }.{ lv_frac }|.
   ENDMETHOD.
 
   METHOD subtractsecs.
     DATA lv_secs TYPE p LENGTH 16 DECIMALS 7.
     lv_secs = secs * -1.
-    time = add(
+    r_tstmp = add(
       tstmp = tstmp
       secs  = lv_secs ).
   ENDMETHOD.

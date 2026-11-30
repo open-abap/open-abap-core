@@ -53,10 +53,10 @@ CLASS cl_abap_structdescr DEFINITION PUBLIC INHERITING FROM cl_abap_complexdescr
 
     CLASS-METHODS create
       IMPORTING
-        p_components TYPE component_table
-        p_strict     TYPE abap_bool OPTIONAL
+        p_components    TYPE component_table
+        p_strict        TYPE abap_bool OPTIONAL
       RETURNING
-        VALUE(ref)   TYPE REF TO cl_abap_structdescr.
+        VALUE(p_result) TYPE REF TO cl_abap_structdescr.
 
     METHODS get_symbols
       RETURNING
@@ -126,19 +126,19 @@ CLASS cl_abap_structdescr IMPLEMENTATION.
       ENDIF.
     ENDLOOP.
 
-    CREATE OBJECT ref.
+    CREATE OBJECT p_result.
     LOOP AT p_components INTO ls_component.
       CLEAR ls_ref.
       ls_ref-name       = ls_component-name.
       ls_ref-type       = ls_component-type.
       ls_ref-as_include = ls_component-as_include.
       ls_ref-suffix     = ls_component-suffix.
-      APPEND ls_ref TO ref->mt_refs.
+      APPEND ls_ref TO p_result->mt_refs.
     ENDLOOP.
-    ref->update_components( ).
+    p_result->update_components( ).
 
-    ref->type_kind = typekind_struct2.
-    ref->kind = kind_struct.
+    p_result->type_kind = typekind_struct2.
+    p_result->kind = kind_struct.
   ENDMETHOD.
 
   METHOD get_included_view.
