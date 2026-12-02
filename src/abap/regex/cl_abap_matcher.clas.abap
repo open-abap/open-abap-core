@@ -19,13 +19,46 @@ CLASS cl_abap_matcher DEFINITION PUBLIC.
       RETURNING
         VALUE(success) TYPE abap_bool.
 
+    CLASS-METHODS create
+      IMPORTING
+        pattern        TYPE clike
+        text           TYPE clike OPTIONAL
+        table          TYPE ANY TABLE OPTIONAL
+        ignore_case    TYPE abap_bool DEFAULT abap_false
+        simple_regex   TYPE abap_bool DEFAULT abap_false
+        no_submatches  TYPE abap_bool DEFAULT abap_false
+      RETURNING
+        VALUE(matcher) TYPE REF TO cl_abap_matcher
+      RAISING
+        cx_sy_regex
+        cx_sy_matcher.
+
+    CLASS-METHODS contains
+      IMPORTING
+        pattern        TYPE clike
+        text           TYPE clike OPTIONAL
+        table          TYPE ANY TABLE OPTIONAL
+        ignore_case    TYPE abap_bool DEFAULT abap_false
+        simple_regex   TYPE abap_bool DEFAULT abap_false
+        no_submatches  TYPE abap_bool DEFAULT abap_false
+      RETURNING
+        VALUE(success) TYPE abap_bool
+      RAISING
+        cx_sy_regex
+        cx_sy_matcher.
+
+    "! the matcher of the last call of MATCHES or CONTAINS
+    CLASS-METHODS get_object
+      RETURNING
+        VALUE(matcher) TYPE REF TO cl_abap_matcher.
+
     METHODS find_all
       RETURNING
         VALUE(rt_matches) TYPE match_result_tab.
 
     METHODS find_next
       RETURNING
-        VALUE(found) TYPE abap_bool.
+        VALUE(success) TYPE abap_bool.
 
     METHODS get_match
       RETURNING
@@ -35,9 +68,9 @@ CLASS cl_abap_matcher DEFINITION PUBLIC.
 
     METHODS get_submatch
       IMPORTING
-        index        TYPE i
+        index           TYPE i
       RETURNING
-        VALUE(match) TYPE string.
+        VALUE(submatch) TYPE string.
 
     METHODS get_offset
       RETURNING
@@ -76,6 +109,8 @@ CLASS cl_abap_matcher DEFINITION PUBLIC.
         cx_sy_matcher.
 
   PRIVATE SECTION.
+    CLASS-DATA go_last TYPE REF TO cl_abap_matcher.
+
     DATA mt_matches TYPE match_result_tab.
     DATA mv_index TYPE i.
     DATA mv_pattern TYPE string.
@@ -104,6 +139,35 @@ CLASS cl_abap_matcher IMPLEMENTATION.
         ignore_case = ignore_case
         text        = text.
     success = lo_matcher->match( ).
+    go_last = lo_matcher.
+  ENDMETHOD.
+
+  METHOD create.
+    ASSERT table IS INITIAL.
+    ASSERT simple_regex = abap_false.
+
+    CREATE OBJECT matcher
+      EXPORTING
+        pattern     = pattern
+        ignore_case = ignore_case
+        text        = text.
+  ENDMETHOD.
+
+  METHOD contains.
+    DATA lo_matcher TYPE REF TO cl_abap_matcher.
+
+    lo_matcher = create(
+      pattern     = pattern
+      text        = text
+      table       = table
+      ignore_case = ignore_case ).
+* the first occurrence becomes the current match, as after FIND_NEXT
+    success = lo_matcher->find_next( ).
+    go_last = lo_matcher.
+  ENDMETHOD.
+
+  METHOD get_object.
+    matcher = go_last.
   ENDMETHOD.
 
   METHOD constructor.
@@ -149,26 +213,33 @@ CLASS cl_abap_matcher IMPLEMENTATION.
   METHOD match.
 * the whole text must be one match, the anchors alone are not enough as the
 * runtime matches them at every line break
-    DATA lo_whole  TYPE REF TO cl_abap_regex.
-    DATA lv_offset TYPE i.
-    DATA lv_length TYPE i.
+    DATA lo_whole   TYPE REF TO cl_abap_regex.
+    DATA lv_pattern TYPE string.
+    DATA ls_match   TYPE match_result.
+
+    lv_pattern = |^(?:{ mv_pattern })$|.
 
     IF regex IS BOUND.
       lo_whole = cl_abap_regex=>create_pcre(
-        pattern          = |^(?:{ mv_pattern })$|
+        pattern          = lv_pattern
         ignore_case      = regex->mv_ignore_case
         enable_multiline = regex->mv_multiline
         dot_all          = regex->mv_dot_all
         extended         = regex->mv_extended ).
-      FIND FIRST OCCURRENCE OF REGEX lo_whole IN text MATCH OFFSET lv_offset MATCH LENGTH lv_length.
+      FIND FIRST OCCURRENCE OF REGEX lo_whole IN text RESULTS ls_match.
     ELSEIF mv_ignore_case = abap_true.
-      FIND FIRST OCCURRENCE OF REGEX |^(?:{ mv_pattern })$| IN text
-        MATCH OFFSET lv_offset MATCH LENGTH lv_length IGNORING CASE.
+      FIND FIRST OCCURRENCE OF REGEX lv_pattern IN text RESULTS ls_match IGNORING CASE.
     ELSE.
-      FIND FIRST OCCURRENCE OF REGEX |^(?:{ mv_pattern })$| IN text
-        MATCH OFFSET lv_offset MATCH LENGTH lv_length.
+      FIND FIRST OCCURRENCE OF REGEX lv_pattern IN text RESULTS ls_match.
     ENDIF.
-    success = boolc( sy-subrc = 0 AND lv_offset = 0 AND lv_length = strlen( text ) ).
+    success = boolc( sy-subrc = 0 AND ls_match-offset = 0 AND ls_match-length = strlen( text ) ).
+
+* the whole text becomes the current match, its submatches can be read
+    IF success = abap_true.
+      CLEAR mt_matches.
+      APPEND ls_match TO mt_matches.
+      mv_index = 1.
+    ENDIF.
   ENDMETHOD.
 
   METHOD find_all.
@@ -178,7 +249,7 @@ CLASS cl_abap_matcher IMPLEMENTATION.
   METHOD find_next.
     mv_index = mv_index + 1.
     READ TABLE mt_matches INDEX mv_index TRANSPORTING NO FIELDS.
-    found = boolc( sy-subrc = 0 ).
+    success = boolc( sy-subrc = 0 ).
   ENDMETHOD.
 
   METHOD get_match.
@@ -194,7 +265,7 @@ CLASS cl_abap_matcher IMPLEMENTATION.
     READ TABLE mt_matches INDEX mv_index INTO ls_match.
     READ TABLE ls_match-submatches INDEX index INTO ls_submatch.
     IF sy-subrc = 0 AND ls_submatch-offset >= 0.
-      match = text+ls_submatch-offset(ls_submatch-length).
+      submatch = text+ls_submatch-offset(ls_submatch-length).
     ENDIF.
   ENDMETHOD.
 

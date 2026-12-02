@@ -17,7 +17,7 @@ CLASS cl_abap_zip DEFINITION PUBLIC.
 
     METHODS save
       RETURNING
-        VALUE(val) TYPE xstring.
+        VALUE(zip) TYPE xstring.
 
     METHODS load
       IMPORTING
@@ -423,7 +423,7 @@ CLASS cl_abap_zip IMPLEMENTATION.
 * 22, n, Comment
 * empty
 
-    val = lo_total->get( ).
+    zip = lo_total->get( ).
   ENDMETHOD.
 
 ENDCLASS.

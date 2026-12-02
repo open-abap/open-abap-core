@@ -49,6 +49,12 @@ CLASS cl_gdt_conversion DEFINITION PUBLIC.
       RAISING
         cx_gdt_conversion.
 
+    CLASS-METHODS indicator_outbound
+      IMPORTING
+        im_value TYPE any
+      EXPORTING
+        ex_value TYPE xsdboolean.
+
     CLASS-METHODS unit_code_outbound
       IMPORTING
         im_value TYPE msehi
@@ -60,6 +66,10 @@ CLASS cl_gdt_conversion DEFINITION PUBLIC.
 ENDCLASS.
 
 CLASS cl_gdt_conversion IMPLEMENTATION.
+
+  METHOD indicator_outbound.
+    ex_value = boolc( im_value IS NOT INITIAL ).
+  ENDMETHOD.
 
   METHOD amount_outbound.
     DATA lv_value TYPE decfloat34.

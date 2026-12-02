@@ -116,6 +116,9 @@ CLASS cl_abap_typedescr DEFINITION PUBLIC.
     CONSTANTS kind_class  TYPE c LENGTH 1 VALUE 'C'.
     CONSTANTS kind_intf   TYPE c LENGTH 1 VALUE 'I'.
 
+    CONSTANTS true  TYPE abap_bool VALUE abap_true.
+    CONSTANTS false TYPE abap_bool VALUE abap_false.
+
   PRIVATE SECTION.
     TYPES: BEGIN OF ty_cache,
              type_id TYPE string,

@@ -12,6 +12,9 @@ CLASS ltcl_test_datfm DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT 
     METHODS yyyymmdd_dot_ok FOR TESTING RAISING cx_static_check.
     METHODS yyyymmdd_no_dot FOR TESTING RAISING cx_static_check.
     METHODS yyyymmdd_dot_fail FOR TESTING RAISING cx_static_check.
+    METHODS get_delimiter FOR TESTING RAISING cx_static_check.
+    METHODS get_delimiter_unknown FOR TESTING RAISING cx_static_check.
+    METHODS get_datfm FOR TESTING RAISING cx_static_check.
 
     CONSTANTS christmas_external TYPE string VALUE '24.12.2023'.
     CONSTANTS christmas TYPE d VALUE '20231224'.
@@ -178,6 +181,46 @@ CLASS ltcl_test_datfm IMPLEMENTATION.
       CATCH cx_abap_datfm INTO exception.
     ENDTRY.
 
+  ENDMETHOD.
+
+  METHOD get_delimiter.
+    DATA lv_delimiter TYPE c LENGTH 1.
+
+    cl_abap_datfm=>get_delimiter( EXPORTING im_datfm     = '1'
+                                  IMPORTING ex_delimiter = lv_delimiter ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_delimiter
+      exp = '.' ).
+
+    cl_abap_datfm=>get_delimiter( EXPORTING im_datfm     = '2'
+                                  IMPORTING ex_delimiter = lv_delimiter ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_delimiter
+      exp = '/' ).
+
+    cl_abap_datfm=>get_delimiter( EXPORTING im_datfm     = '6'
+                                  IMPORTING ex_delimiter = lv_delimiter ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_delimiter
+      exp = '-' ).
+  ENDMETHOD.
+
+  METHOD get_delimiter_unknown.
+    DATA lv_delimiter TYPE c LENGTH 1.
+    TRY.
+        cl_abap_datfm=>get_delimiter( EXPORTING im_datfm     = 'Z'
+                                      IMPORTING ex_delimiter = lv_delimiter ).
+        cl_abap_unit_assert=>fail( ).
+      CATCH cx_abap_datfm_format_unknown ##NO_HANDLER.
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD get_datfm.
+    DATA lv_delimiter TYPE c LENGTH 1.
+* the format is a known one
+    cl_abap_datfm=>get_delimiter( EXPORTING im_datfm     = cl_abap_datfm=>get_datfm( )
+                                  IMPORTING ex_delimiter = lv_delimiter ).
+    cl_abap_unit_assert=>assert_not_initial( lv_delimiter ).
   ENDMETHOD.
 
 ENDCLASS.
