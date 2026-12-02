@@ -19,6 +19,12 @@ CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS static_matches FOR TESTING RAISING cx_static_check.
     METHODS static_matches_not FOR TESTING RAISING cx_static_check.
     METHODS static_matches_ignore_case FOR TESTING RAISING cx_static_check.
+    METHODS static_matches_get_object FOR TESTING RAISING cx_static_check.
+    METHODS static_create FOR TESTING RAISING cx_static_check.
+    METHODS static_create_ignore_case FOR TESTING RAISING cx_static_check.
+    METHODS static_contains FOR TESTING RAISING cx_static_check.
+    METHODS static_contains_not FOR TESTING RAISING cx_static_check.
+    METHODS static_contains_replace_found FOR TESTING RAISING cx_static_check.
 ENDCLASS.
 
 CLASS ltcl_test IMPLEMENTATION.
@@ -215,6 +221,87 @@ CLASS ltcl_test IMPLEMENTATION.
                                       text        = 'SMITH'
                                       ignore_case = abap_true )
       exp = abap_true ).
+  ENDMETHOD.
+
+  METHOD static_matches_get_object.
+* the whole text is the current match of the matcher, its submatches can be read
+    DATA lo_matcher TYPE REF TO cl_abap_matcher.
+    DATA lv_sub     TYPE string.
+
+    cl_abap_matcher=>matches( pattern = '(\d+)-(\d+)'
+                              text    = '12-345' ).
+    lo_matcher = cl_abap_matcher=>get_object( ).
+    lv_sub = lo_matcher->get_submatch( 2 ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_sub
+      exp = '345' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_matcher->find_next( )
+      exp = abap_false ).
+  ENDMETHOD.
+
+  METHOD static_create.
+    DATA lo_matcher TYPE REF TO cl_abap_matcher.
+    DATA lv_success TYPE abap_bool.
+
+    lo_matcher = cl_abap_matcher=>create( pattern = '([a-z]+)(\d)'
+                                          text    = 'x ab1 cd2' ).
+    lv_success = lo_matcher->find_next( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_success
+      exp = abap_true ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_matcher->get_submatch( 1 )
+      exp = 'ab' ).
+    lo_matcher->find_next( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_matcher->get_submatch( 2 )
+      exp = '2' ).
+    lv_success = lo_matcher->find_next( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_success
+      exp = abap_false ).
+  ENDMETHOD.
+
+  METHOD static_create_ignore_case.
+    DATA lo_matcher TYPE REF TO cl_abap_matcher.
+    lo_matcher = cl_abap_matcher=>create( pattern     = 'abc'
+                                          ignore_case = abap_true
+                                          text        = 'xABCx' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_matcher->find_next( )
+      exp = abap_true ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_matcher->get_offset( )
+      exp = 1 ).
+  ENDMETHOD.
+
+  METHOD static_contains.
+    cl_abap_unit_assert=>assert_equals(
+      act = cl_abap_matcher=>contains( pattern = 'MIT'
+                                       text    = 'SMITH' )
+      exp = abap_true ).
+  ENDMETHOD.
+
+  METHOD static_contains_not.
+    cl_abap_unit_assert=>assert_equals(
+      act = cl_abap_matcher=>contains( pattern = 'mit'
+                                       text    = 'SMITH' )
+      exp = abap_false ).
+  ENDMETHOD.
+
+  METHOD static_contains_replace_found.
+* the first occurrence is the current match of the matcher
+    DATA lo_matcher TYPE REF TO cl_abap_matcher.
+
+    IF cl_abap_matcher=>contains( pattern = '#NAME#'
+                                  text    = 'Dear #NAME#, #NAME#' ) = abap_true.
+      lo_matcher = cl_abap_matcher=>get_object( ).
+      lo_matcher->replace_found( newtext = 'Bob' ).
+    ENDIF.
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_matcher->text
+      exp = 'Dear Bob, #NAME#' ).
   ENDMETHOD.
 
 ENDCLASS.

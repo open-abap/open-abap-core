@@ -5,6 +5,7 @@ CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS amount_outbound_vnd FOR TESTING RAISING cx_static_check.
     METHODS language_code_outbound1 FOR TESTING RAISING cx_static_check.
     METHODS language_code_outbound2 FOR TESTING RAISING cx_static_check.
+    METHODS indicator_outbound FOR TESTING RAISING cx_static_check.
 ENDCLASS.
 
 CLASS ltcl_test IMPLEMENTATION.
@@ -93,6 +94,28 @@ CLASS ltcl_test IMPLEMENTATION.
       CATCH cx_gdt_conversion.
     ENDTRY.
 
+  ENDMETHOD.
+
+  METHOD indicator_outbound.
+    DATA lv_value TYPE xsdboolean.
+
+    cl_gdt_conversion=>indicator_outbound(
+      EXPORTING
+        im_value = abap_true
+      IMPORTING
+        ex_value = lv_value ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_value
+      exp = abap_true ).
+
+    cl_gdt_conversion=>indicator_outbound(
+      EXPORTING
+        im_value = abap_false
+      IMPORTING
+        ex_value = lv_value ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_value
+      exp = abap_false ).
   ENDMETHOD.
 
 ENDCLASS.

@@ -375,3 +375,68 @@ CLASS ltcl_get IMPLEMENTATION.
 
 ENDCLASS.
 
+
+CLASS ltcl_get_by_kind DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
+  PRIVATE SECTION.
+    METHODS string FOR TESTING RAISING cx_static_check.
+    METHODS char FOR TESTING RAISING cx_static_check.
+    METHODS packed FOR TESTING RAISING cx_static_check.
+    METHODS char_without_length FOR TESTING RAISING cx_static_check.
+    METHODS not_elementary FOR TESTING RAISING cx_static_check.
+ENDCLASS.
+
+CLASS ltcl_get_by_kind IMPLEMENTATION.
+
+  METHOD string.
+    DATA lo_descr TYPE REF TO cl_abap_elemdescr.
+    lo_descr ?= cl_abap_elemdescr=>get_by_kind( cl_abap_elemdescr=>typekind_string ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_descr->type_kind
+      exp = cl_abap_typedescr=>typekind_string ).
+  ENDMETHOD.
+
+  METHOD char.
+    DATA lo_descr TYPE REF TO cl_abap_elemdescr.
+    lo_descr = cl_abap_elemdescr=>get_by_kind( p_type_kind = cl_abap_elemdescr=>typekind_char
+                                               p_length    = 5 ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_descr->type_kind
+      exp = cl_abap_typedescr=>typekind_char ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_descr->output_length
+      exp = 5 ).
+  ENDMETHOD.
+
+  METHOD packed.
+    DATA lo_descr TYPE REF TO cl_abap_elemdescr.
+    lo_descr = cl_abap_elemdescr=>get_by_kind( p_type_kind = cl_abap_elemdescr=>typekind_packed
+                                               p_length    = 8
+                                               p_decimals  = 2 ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_descr->type_kind
+      exp = cl_abap_typedescr=>typekind_packed ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_descr->length
+      exp = 8 ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_descr->decimals
+      exp = 2 ).
+  ENDMETHOD.
+
+  METHOD char_without_length.
+    TRY.
+        cl_abap_elemdescr=>get_by_kind( cl_abap_elemdescr=>typekind_char ).
+        cl_abap_unit_assert=>fail( ).
+      CATCH cx_parameter_invalid_range ##NO_HANDLER.
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD not_elementary.
+    TRY.
+        cl_abap_elemdescr=>get_by_kind( cl_abap_elemdescr=>typekind_struct1 ).
+        cl_abap_unit_assert=>fail( ).
+      CATCH cx_parameter_invalid_range ##NO_HANDLER.
+    ENDTRY.
+  ENDMETHOD.
+
+ENDCLASS.

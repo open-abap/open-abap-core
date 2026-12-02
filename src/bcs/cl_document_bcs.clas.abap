@@ -14,10 +14,29 @@ CLASS cl_document_bcs DEFINITION PUBLIC.
         i_importance  TYPE any OPTIONAL
         i_sensitivity TYPE any OPTIONAL
         i_sender      TYPE REF TO if_sender_bcs OPTIONAL
+        i_header      TYPE soli_tab OPTIONAL
       RETURNING
         VALUE(result) TYPE REF TO cl_document_bcs
       RAISING
         cx_bcs.
+
+    CLASS-METHODS create_from_text
+      IMPORTING
+        i_text        TYPE any
+        i_subject     TYPE clike
+        i_importance  TYPE any OPTIONAL
+        i_sensitivity TYPE any OPTIONAL
+        i_language    TYPE sy-langu DEFAULT sy-langu
+      RETURNING
+        VALUE(result) TYPE REF TO cl_document_bcs
+      RAISING
+        cx_document_bcs.
+
+    METHODS set_subject
+      IMPORTING
+        i_subject TYPE clike
+      RAISING
+        cx_document_bcs.
 
     CLASS-METHODS string_to_soli
       IMPORTING
@@ -34,6 +53,7 @@ CLASS cl_document_bcs DEFINITION PUBLIC.
         i_att_content_hex     TYPE any OPTIONAL
         i_attachment_header   TYPE soli_tab OPTIONAL
         i_attachment_language TYPE sy-langu DEFAULT space
+        i_attachment_filename TYPE clike OPTIONAL
       RAISING
         cx_bcs.
 
@@ -70,6 +90,18 @@ CLASS cl_document_bcs DEFINITION PUBLIC.
 ENDCLASS.
 
 CLASS cl_document_bcs IMPLEMENTATION.
+  METHOD create_from_text.
+    ASSERT 1 = 'todo'.
+  ENDMETHOD.
+
+  METHOD set_subject.
+    ASSERT 1 = 'todo'.
+  ENDMETHOD.
+
+  METHOD if_document_bcs~get_body_part_count.
+    ASSERT 1 = 'todo'.
+  ENDMETHOD.
+
   METHOD get_doctp.
     ASSERT 1 = 'todo'.
   ENDMETHOD.

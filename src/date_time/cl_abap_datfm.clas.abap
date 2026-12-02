@@ -2,6 +2,24 @@ CLASS cl_abap_datfm DEFINITION PUBLIC.
   PUBLIC SECTION.
     TYPES ty_datfm TYPE c LENGTH 1.
 
+    CLASS-METHODS get_datfm
+      RETURNING
+        VALUE(ex_datfm) TYPE ty_datfm.
+
+    CLASS-METHODS get_delimiter
+      IMPORTING
+        im_datfm     TYPE ty_datfm
+      EXPORTING
+        ex_delimiter TYPE c
+      RAISING
+        cx_abap_datfm_format_unknown.
+
+    CLASS-METHODS get_country_datfm
+      IMPORTING
+        country         TYPE land1
+      RETURNING
+        VALUE(ex_datfm) TYPE ty_datfm.
+
     CLASS-METHODS conv_date_ext_to_int
       IMPORTING
         im_datext    TYPE csequence
@@ -47,6 +65,29 @@ CLASS cl_abap_datfm DEFINITION PUBLIC.
 ENDCLASS.
 
 CLASS cl_abap_datfm IMPLEMENTATION.
+  METHOD get_datfm.
+* todo, the format of the user, there are no user defaults
+    ex_datfm = ddmmyyyy_dot_seperated.
+  ENDMETHOD.
+
+  METHOD get_delimiter.
+    CASE im_datfm.
+      WHEN '1' OR '4' OR '7'.
+        ex_delimiter = '.'.
+      WHEN '2' OR '5' OR '8' OR 'A' OR 'B' OR 'C'.
+        ex_delimiter = '/'.
+      WHEN '3' OR '6' OR '9'.
+        ex_delimiter = '-'.
+      WHEN OTHERS.
+        RAISE EXCEPTION TYPE cx_abap_datfm_format_unknown.
+    ENDCASE.
+  ENDMETHOD.
+
+  METHOD get_country_datfm.
+* todo, read the format of the country from T005X
+    ex_datfm = get_datfm( ).
+  ENDMETHOD.
+
   METHOD conv_date_int_to_ext.
     ASSERT 1 = 'todo'.
   ENDMETHOD.

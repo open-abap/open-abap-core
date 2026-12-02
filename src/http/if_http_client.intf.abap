@@ -12,6 +12,9 @@ INTERFACE if_http_client PUBLIC.
 
   CONSTANTS co_timeout_default TYPE i VALUE 60.
 
+  CONSTANTS co_compress_based_on_mime_type TYPE i VALUE 1.
+  CONSTANTS co_compress_in_all_cases       TYPE i VALUE 2.
+
   METHODS authenticate
     IMPORTING
       proxy_authentication TYPE abap_bool OPTIONAL
@@ -45,6 +48,12 @@ INTERFACE if_http_client PUBLIC.
       message_number TYPE t100-msgnr.
 
   METHODS refresh_request.
+
+  METHODS set_compression
+    IMPORTING
+      options TYPE i DEFAULT co_compress_based_on_mime_type
+    EXCEPTIONS
+      compression_not_possible.
 
   METHODS create_abs_url
     IMPORTING

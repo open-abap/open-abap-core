@@ -1,0 +1,3 @@
+INTERFACE if_bcs_inb_mail PUBLIC.
+
+ENDINTERFACE.

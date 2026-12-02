@@ -6,6 +6,10 @@ CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS string_to_xstring_bom FOR TESTING RAISING cx_bcs.
     METHODS xtab_to_xstring FOR TESTING.
     METHODS xtab_to_xstring_size FOR TESTING.
+    METHODS string_to_xstring_convert_cp FOR TESTING RAISING cx_bcs.
+    METHODS soli_to_solix FOR TESTING RAISING cx_bcs.
+    METHODS soli_to_solix_two_lines FOR TESTING RAISING cx_bcs.
+    METHODS xstring_to_string FOR TESTING RAISING cx_bcs.
 ENDCLASS.
 
 CLASS ltcl_test IMPLEMENTATION.
@@ -108,4 +112,64 @@ CLASS ltcl_test IMPLEMENTATION.
                                              iv_size = 3 )
       exp = 'AABB00' ).
   ENDMETHOD.
+
+  METHOD string_to_xstring_convert_cp.
+    cl_abap_unit_assert=>assert_equals(
+      act = cl_bcs_convert=>string_to_xstring( iv_string     = 'AB'
+                                               iv_convert_cp = abap_true )
+      exp = '4142' ).
+  ENDMETHOD.
+
+  METHOD soli_to_solix.
+    DATA lt_soli  TYPE soli_tab.
+    DATA ls_soli  LIKE LINE OF lt_soli.
+    DATA lt_solix TYPE solix_tab.
+
+    ls_soli-line = 'AB'.
+    APPEND ls_soli TO lt_soli.
+    lt_solix = cl_bcs_convert=>soli_to_solix( it_soli = lt_soli ).
+    cl_abap_unit_assert=>assert_equals(
+      act = cl_bcs_convert=>xtab_to_xstring( it_xtab = lt_solix
+                                             iv_size = 2 )
+      exp = '4142' ).
+  ENDMETHOD.
+
+  METHOD soli_to_solix_two_lines.
+* all lines but the last keep their full length
+    DATA lt_soli  TYPE soli_tab.
+    DATA ls_soli  LIKE LINE OF lt_soli.
+    DATA lt_solix TYPE solix_tab.
+    DATA lv_xstr  TYPE xstring.
+    DATA lv_byte  TYPE x LENGTH 1.
+
+    ls_soli-line = 'A'.
+    APPEND ls_soli TO lt_soli.
+    ls_soli-line = 'B'.
+    APPEND ls_soli TO lt_soli.
+    lt_solix = cl_bcs_convert=>soli_to_solix( it_soli = lt_soli ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lines( lt_solix )
+      exp = 2 ).
+    lv_xstr = cl_bcs_convert=>xtab_to_xstring( it_xtab = lt_solix
+                                               iv_size = 256 ).
+    lv_byte = lv_xstr+255(1).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_byte
+      exp = '42' ).
+  ENDMETHOD.
+
+  METHOD xstring_to_string.
+* two bytes are one character in UTF-8, two in ISO-8859-1
+    DATA lv_xstr TYPE xstring.
+    lv_xstr = '41C3A6'.
+    cl_abap_unit_assert=>assert_equals(
+      act = strlen( cl_bcs_convert=>xstring_to_string( iv_xstr = lv_xstr
+                                                       iv_cp   = '4110' ) )
+      exp = 2 ).
+    cl_abap_unit_assert=>assert_equals(
+      act = strlen( cl_bcs_convert=>xstring_to_string( iv_xstr = lv_xstr
+                                                       iv_cp   = '1100' ) )
+      exp = 3 ).
+  ENDMETHOD.
+
 ENDCLASS.

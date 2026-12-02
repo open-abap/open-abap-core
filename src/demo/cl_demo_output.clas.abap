@@ -9,6 +9,8 @@ CLASS cl_demo_output DEFINITION PUBLIC.
 
     CLASS-METHODS clear.
 
+    CLASS-METHODS line.
+
     CLASS-METHODS write_text
       IMPORTING
         text TYPE clike.
@@ -103,6 +105,10 @@ CLASS cl_demo_output IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD clear.
+    ASSERT 1 = 'not supported'.
+  ENDMETHOD.
+
+  METHOD line.
     ASSERT 1 = 'not supported'.
   ENDMETHOD.
 
