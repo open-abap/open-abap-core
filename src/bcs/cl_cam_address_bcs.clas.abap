@@ -34,6 +34,10 @@ CLASS cl_cam_address_bcs DEFINITION PUBLIC.
 ENDCLASS.
 
 CLASS cl_cam_address_bcs IMPLEMENTATION.
+  METHOD if_recipient_bcs~resolve.
+    ASSERT 1 = 'todo'.
+  ENDMETHOD.
+
   METHOD if_sender_bcs~address_string.
     ASSERT 1 = 'todo'.
   ENDMETHOD.
