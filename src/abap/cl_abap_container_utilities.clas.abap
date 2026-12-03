@@ -5,7 +5,7 @@ CLASS cl_abap_container_utilities DEFINITION PUBLIC.
       IMPORTING
         im_value     TYPE any
       EXPORTING
-        ex_container TYPE c
+        ex_container TYPE csequence
       EXCEPTIONS
         illegal_parameter_type.
 
