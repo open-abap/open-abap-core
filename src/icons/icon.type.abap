@@ -46,6 +46,7 @@ CONSTANTS icon_intermediate_sum TYPE c LENGTH 4 VALUE 'TODO'.
 CONSTANTS icon_message TYPE c LENGTH 4 VALUE 'TODO'.
 CONSTANTS icon_next_step TYPE c LENGTH 4 VALUE 'TODO'.
 CONSTANTS icon_not_equal TYPE c LENGTH 4 VALUE 'TODO'.
+CONSTANTS icon_paw_item TYPE c LENGTH 4 VALUE 'TODO'.
 CONSTANTS icon_payment TYPE c LENGTH 4 VALUE 'TODO'.
 CONSTANTS icon_personal_settings TYPE c LENGTH 4 VALUE 'TODO'.
 CONSTANTS icon_ppe_vanode TYPE c LENGTH 4 VALUE 'TODO'.
