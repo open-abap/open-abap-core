@@ -853,6 +853,13 @@ CLASS ltcl_url_parsing IMPLEMENTATION.
       act = abs_url( `http://example.com/a%20b?c=d e` )
       exp = `http://example.com:80/a%20b` ).
 
+    cl_abap_unit_assert=>assert_equals(
+      act = abs_url( `https://example.com` )
+      exp = `https://example.com:443` ).
+    cl_abap_unit_assert=>assert_equals(
+      act = abs_url( `https://example.com/` )
+      exp = `https://example.com:443/` ).
+
 * PATH replaces the path, as it is
     cl_abap_unit_assert=>assert_equals(
       act = abs_url( url  = `http://example.com:8080/sap/a?b=1`
@@ -931,6 +938,14 @@ CLASS ltcl_url_parsing IMPLEMENTATION.
         uri   = '/p'
         query = 'x=1&y=2' )
       ( url   = 'https://host'
+        host  = 'https://host'
+        uri   = ''
+        query = '' )
+      ( url   = 'https://host?x=1'
+        host  = 'https://host'
+        uri   = ''
+        query = 'x=1' )
+      ( url   = 'https://host/'
         host  = 'https://host'
         uri   = '/'
         query = '' ) ).
