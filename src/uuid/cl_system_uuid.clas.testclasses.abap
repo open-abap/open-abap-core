@@ -10,6 +10,7 @@ CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS convert_c22 FOR TESTING RAISING cx_static_check.
     METHODS convert_c36 FOR TESTING RAISING cx_static_check.
     METHODS convert_x16 FOR TESTING RAISING cx_static_check.
+    METHODS instance_create_uuid_c32 FOR TESTING RAISING cx_static_check.
     METHODS convert_c32_lower_case FOR TESTING RAISING cx_static_check.
     METHODS convert_c22_round_trip FOR TESTING RAISING cx_static_check.
     METHODS convert_c22_invalid_char FOR TESTING RAISING cx_static_check.
@@ -198,6 +199,20 @@ CLASS ltcl_test IMPLEMENTATION.
         cl_abap_unit_assert=>fail( ).
       CATCH cx_uuid_error.
     ENDTRY.
+  ENDMETHOD.
+
+
+  METHOD instance_create_uuid_c32.
+    DATA lo_uuid TYPE REF TO cl_system_uuid.
+    DATA lv_uuid TYPE sysuuid_c32.
+    CREATE OBJECT lo_uuid.
+    lv_uuid = lo_uuid->if_system_uuid~create_uuid_c32( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = strlen( lv_uuid )
+      exp = 32 ).
+    cl_abap_unit_assert=>assert_equals(
+      act = boolc( lv_uuid CO '0123456789ABCDEF' )
+      exp = abap_true ).
   ENDMETHOD.
 
 ENDCLASS.

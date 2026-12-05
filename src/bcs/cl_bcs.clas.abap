@@ -99,9 +99,19 @@ CLASS cl_bcs DEFINITION PUBLIC.
       RETURNING
         VALUE(result) TYPE os_guid.
 
+    METHODS set_note
+      IMPORTING
+        i_note TYPE any
+      RAISING
+        cx_bcs.
+
 ENDCLASS.
 
 CLASS cl_bcs IMPLEMENTATION.
+  METHOD set_note.
+    ASSERT 1 = 'todo'.
+  ENDMETHOD.
+
   METHOD create_link.
     ASSERT 1 = 'todo'.
   ENDMETHOD.
@@ -111,15 +121,15 @@ CLASS cl_bcs IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD create_link_to_app.
-    RETURN. " todo, implement method
+    ASSERT 1 = 'todo'.
   ENDMETHOD.
 
   METHOD set_priority.
-    RETURN. " todo, implement method
+    ASSERT 1 = 'todo'.
   ENDMETHOD.
 
   METHOD set_disclosure.
-    RETURN. " todo, implement method
+    ASSERT 1 = 'todo'.
   ENDMETHOD.
 
   METHOD document.

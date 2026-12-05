@@ -62,6 +62,15 @@ CLASS cl_abap_elemdescr DEFINITION PUBLIC INHERITING FROM cl_abap_datadescr.
     CLASS-METHODS get_xstring
       RETURNING
         VALUE(p_result) TYPE REF TO cl_abap_elemdescr.
+    CLASS-METHODS get_by_kind
+      IMPORTING
+        p_type_kind     TYPE abap_typekind
+        p_length        TYPE i OPTIONAL
+        p_decimals      TYPE i OPTIONAL
+      RETURNING
+        VALUE(p_result) TYPE REF TO cl_abap_elemdescr
+      RAISING
+        cx_parameter_invalid_range.
 
   PRIVATE SECTION.
     "! open-abap: DDIC datatype derived from the internal type, when no dictionary type is known
@@ -77,6 +86,54 @@ CLASS cl_abap_elemdescr DEFINITION PUBLIC INHERITING FROM cl_abap_datadescr.
 ENDCLASS.
 
 CLASS cl_abap_elemdescr IMPLEMENTATION.
+
+  METHOD get_by_kind.
+* the types with a length need one, the others ignore length and decimals
+    CASE p_type_kind.
+      WHEN typekind_char OR typekind_num OR typekind_hex OR typekind_packed.
+        IF p_length <= 0.
+          RAISE EXCEPTION TYPE cx_parameter_invalid_range
+            EXPORTING
+              parameter = 'P_LENGTH'.
+        ENDIF.
+    ENDCASE.
+
+    CASE p_type_kind.
+      WHEN typekind_char.
+        p_result = get_c( p_length ).
+      WHEN typekind_num.
+        p_result = get_n( p_length ).
+      WHEN typekind_hex.
+        p_result = get_x( p_length ).
+      WHEN typekind_packed.
+        p_result = get_p( p_length   = p_length
+                          p_decimals = p_decimals ).
+      WHEN typekind_string.
+        p_result = get_string( ).
+      WHEN typekind_xstring.
+        p_result = get_xstring( ).
+      WHEN typekind_int.
+        p_result = get_i( ).
+      WHEN typekind_int8.
+        p_result = get_int8( ).
+      WHEN typekind_float.
+        p_result = get_f( ).
+      WHEN typekind_date.
+        p_result = get_d( ).
+      WHEN typekind_time.
+        p_result = get_t( ).
+      WHEN typekind_decfloat16.
+        p_result = get_decfloat16( ).
+      WHEN typekind_decfloat34.
+        p_result = get_decfloat34( ).
+      WHEN typekind_utclong.
+        p_result = get_utclong( ).
+      WHEN OTHERS.
+        RAISE EXCEPTION TYPE cx_parameter_invalid_range
+          EXPORTING
+            parameter = 'P_TYPE_KIND'.
+    ENDCASE.
+  ENDMETHOD.
 
   METHOD get_p.
     DATA foo TYPE REF TO data.

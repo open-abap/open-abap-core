@@ -1,4 +1,6 @@
 INTERFACE if_fdt_doc_spreadsheet PUBLIC.
+  CONSTANTS gc_call_dec_table TYPE i VALUE 1.
+
   TYPES t_worksheet_names TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
 
   TYPES: BEGIN OF s_column,

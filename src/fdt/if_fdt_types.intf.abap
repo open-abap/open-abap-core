@@ -2,6 +2,7 @@ INTERFACE if_fdt_types PUBLIC.
   TYPES element_number TYPE n LENGTH 34.
   TYPES id TYPE sysuuid_c32.
   TYPES object_type TYPE c LENGTH 2.
+  TYPES ts_object_id TYPE SORTED TABLE OF id WITH UNIQUE KEY table_line.
 
   TYPES: BEGIN OF s_message,
            id          TYPE id,

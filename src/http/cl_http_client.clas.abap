@@ -26,9 +26,16 @@ CLASS cl_http_client DEFINITION PUBLIC CREATE PRIVATE.
         plugin_not_active
         internal_error.
 
+    "! open-abap does not compress, SET_COMPRESSION is not possible
+    CONSTANTS c_compression_supported TYPE i VALUE 0.
+
     METHODS constructor
       IMPORTING
         url TYPE string.
+
+    METHODS set_path_prefix
+      IMPORTING
+        im_path_prefix TYPE clike.
 
   PRIVATE SECTION.
     CLASS-METHODS parse_url
@@ -48,6 +55,14 @@ CLASS cl_http_client DEFINITION PUBLIC CREATE PRIVATE.
 ENDCLASS.
 
 CLASS cl_http_client IMPLEMENTATION.
+
+  METHOD set_path_prefix.
+    RETURN. " todo, implement method
+  ENDMETHOD.
+
+  METHOD if_http_client~set_compression.
+    RAISE compression_not_possible.
+  ENDMETHOD.
 
   METHOD parse_url.
 

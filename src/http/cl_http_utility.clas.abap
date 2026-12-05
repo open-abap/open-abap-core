@@ -12,11 +12,8 @@ CLASS cl_http_utility DEFINITION PUBLIC GLOBAL FRIENDS cl_http_server.
     ALIASES string_to_fields FOR if_http_utility~string_to_fields.
     ALIASES unescape_url FOR if_http_utility~unescape_url.
     ALIASES normalize_url FOR if_http_utility~normalize_url.
-
-    CLASS-METHODS set_query
-      IMPORTING
-        request TYPE REF TO if_http_request
-        query   TYPE string.
+    ALIASES set_query FOR if_http_utility~set_query.
+    ALIASES encode_utf8 FOR if_http_utility~encode_utf8.
 
     CLASS-METHODS set_request_uri
       IMPORTING
@@ -240,8 +237,13 @@ CLASS cl_http_utility IMPLEMENTATION.
     ENDLOOP.
   ENDMETHOD.
 
-  METHOD set_query.
+  METHOD if_http_utility~set_query.
     request->set_form_fields( string_to_fields( query ) ).
+  ENDMETHOD.
+
+  METHOD if_http_utility~encode_utf8.
+    gv_last_error = c_error-ok.
+    encoded = cl_abap_conv_codepage=>create_out( )->convert( unencoded ).
   ENDMETHOD.
 
   METHOD if_http_utility~normalize_url.

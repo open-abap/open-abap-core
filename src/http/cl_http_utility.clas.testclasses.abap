@@ -22,6 +22,8 @@ CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS decode_base64 FOR TESTING RAISING cx_static_check.
     METHODS fields_encode_base64url FOR TESTING RAISING cx_static_check.
     METHODS fields_decode_base64url FOR TESTING RAISING cx_static_check.
+    METHODS encode_utf8 FOR TESTING RAISING cx_static_check.
+    METHODS set_query_interface FOR TESTING RAISING cx_static_check.
 
 ENDCLASS.
 
@@ -287,6 +289,24 @@ CLASS ltcl_test IMPLEMENTATION.
 
   ENDMETHOD.
 
+
+  METHOD encode_utf8.
+    DATA lv_encoded TYPE xstring.
+    lv_encoded = cl_http_utility=>if_http_utility~encode_utf8( 'AB' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_encoded
+      exp = '4142' ).
+  ENDMETHOD.
+
+  METHOD set_query_interface.
+    DATA lo_request TYPE REF TO if_http_request.
+    CREATE OBJECT lo_request TYPE cl_http_entity.
+    cl_http_utility=>if_http_utility~set_query( request = lo_request
+                                                query   = 'a=1&b=2' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_request->get_form_field( 'b' )
+      exp = '2' ).
+  ENDMETHOD.
 ENDCLASS.
 
 CLASS ltcl_escaping DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.

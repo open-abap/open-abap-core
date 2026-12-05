@@ -2,6 +2,7 @@ CLASS cl_system_uuid DEFINITION PUBLIC.
   PUBLIC SECTION.
     INTERFACES if_system_uuid_rfc4122_static.
     INTERFACES if_system_uuid_static.
+    INTERFACES if_system_uuid.
 
     ALIASES convert_uuid_c22_static FOR if_system_uuid_static~convert_uuid_c22.
     ALIASES convert_uuid_c32_static FOR if_system_uuid_static~convert_uuid_c32.
@@ -39,6 +40,22 @@ CLASS cl_system_uuid DEFINITION PUBLIC.
 ENDCLASS.
 
 CLASS cl_system_uuid IMPLEMENTATION.
+
+  METHOD if_system_uuid~create_uuid_x16.
+    uuid = if_system_uuid_static~create_uuid_x16( ).
+  ENDMETHOD.
+
+  METHOD if_system_uuid~create_uuid_c22.
+    uuid = if_system_uuid_static~create_uuid_c22( ).
+  ENDMETHOD.
+
+  METHOD if_system_uuid~create_uuid_c32.
+    uuid = if_system_uuid_static~create_uuid_c32( ).
+  ENDMETHOD.
+
+  METHOD if_system_uuid~create_uuid_c36.
+    uuid = if_system_uuid_static~create_uuid_c36( ).
+  ENDMETHOD.
 
   METHOD random.
     " browser and node
