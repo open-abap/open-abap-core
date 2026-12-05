@@ -343,6 +343,10 @@ CLASS ltcl_test IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD git.
+    CONSTANTS lc_pack_header TYPE x LENGTH 5 VALUE '015041434B'. " side-band 1, PACK
+    CONSTANTS lc_flush TYPE x LENGTH 4 VALUE '30303030'.
+    DATA lv_offset TYPE i.
+    DATA lv_tail TYPE x LENGTH 4.
 
     DATA li_client TYPE REF TO if_http_client.
     DATA lv_code TYPE i.
@@ -400,9 +404,14 @@ CLASS ltcl_test IMPLEMENTATION.
       act = lv_code
       exp = 200 ).
     lv_resp = li_client->response->get_data( ).
+    FIND lc_pack_header IN lv_resp IN BYTE MODE.
+    cl_abap_unit_assert=>assert_subrc( exp = 0 ).
+
+    lv_offset = xstrlen( lv_resp ) - 4.
+    lv_tail = lv_resp+lv_offset(4).
     cl_abap_unit_assert=>assert_equals(
-      act = xstrlen( lv_resp )
-      exp = 679 ).
+      act = lv_tail
+      exp = lc_flush ).
 
   ENDMETHOD.
 
@@ -853,6 +862,13 @@ CLASS ltcl_url_parsing IMPLEMENTATION.
       act = abs_url( `http://example.com/a%20b?c=d e` )
       exp = `http://example.com:80/a%20b` ).
 
+    cl_abap_unit_assert=>assert_equals(
+      act = abs_url( `https://example.com` )
+      exp = `https://example.com:443` ).
+    cl_abap_unit_assert=>assert_equals(
+      act = abs_url( `https://example.com/` )
+      exp = `https://example.com:443/` ).
+
 * PATH replaces the path, as it is
     cl_abap_unit_assert=>assert_equals(
       act = abs_url( url  = `http://example.com:8080/sap/a?b=1`
@@ -931,6 +947,14 @@ CLASS ltcl_url_parsing IMPLEMENTATION.
         uri   = '/p'
         query = 'x=1&y=2' )
       ( url   = 'https://host'
+        host  = 'https://host'
+        uri   = ''
+        query = '' )
+      ( url   = 'https://host?x=1'
+        host  = 'https://host'
+        uri   = ''
+        query = 'x=1' )
+      ( url   = 'https://host/'
         host  = 'https://host'
         uri   = '/'
         query = '' ) ).
