@@ -33,13 +33,12 @@ CLASS cl_abap_typedescr DEFINITION PUBLIC.
         EXCEPTIONS
           reference_is_initial.
 
-    " hmm, todo
-    TYPES: BEGIN OF ty_ddic_header,
-             tabname TYPE c LENGTH 30,
-           END OF ty_ddic_header.
     METHODS get_ddic_header
       RETURNING
-        VALUE(p_header) TYPE ty_ddic_header.
+        VALUE(p_header) TYPE x030l
+      EXCEPTIONS
+        not_found
+        no_ddic_type.
 
     METHODS
       get_relative_name
@@ -73,6 +72,8 @@ CLASS cl_abap_typedescr DEFINITION PUBLIC.
     "! these are internal open-abap types, may change anytime
     DATA internal_qualified_name TYPE string.
     DATA internal_ddic_name TYPE string.
+    "! short text of a DDIC table field typed with a built-in type
+    DATA internal_description TYPE string.
 
     CONSTANTS typekind_any TYPE abap_typekind VALUE '~'.
     CONSTANTS typekind_char TYPE abap_typekind VALUE 'C'.
@@ -252,7 +253,38 @@ CLASS cl_abap_typedescr IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD get_ddic_header.
-    ASSERT 1 = 2.
+* only what the DDIC object definition gives is filled, not the runtime values of the nametab:
+* time stamps, byte lengths, counts and flags
+    DATA lv_object_type TYPE string.
+    DATA lv_category    TYPE string.
+
+    IF ddic = abap_false.
+      RAISE no_ddic_type.
+    ENDIF.
+
+    WRITE '@KERNEL lv_object_type.set(abap.DDIC[this.relative_name.get()]?.objectType || "");'.
+    WRITE '@KERNEL lv_category.set(abap.DDIC[this.relative_name.get()]?.tableCategory || "");'.
+    IF lv_object_type IS INITIAL.
+      RAISE not_found.
+    ENDIF.
+
+    p_header-tabname = relative_name.
+
+* TABTYPE is the kind of the object, TABFORM how it is stored in the database
+    CASE lv_category.
+      WHEN 'TRANSP'.
+        p_header-tabtype = 'T'.
+        p_header-tabform = 'T'.
+      WHEN 'POOL'.
+        p_header-tabtype = 'T'.
+        p_header-tabform = 'P'.
+      WHEN 'CLUSTER'.
+        p_header-tabtype = 'T'.
+        p_header-tabform = 'C'.
+      WHEN 'INTTAB'.
+        p_header-tabtype = 'J'.
+        p_header-tabform = 'J'.
+    ENDCASE.
   ENDMETHOD.
 
   METHOD is_ddic_type.
@@ -331,7 +363,7 @@ CLASS cl_abap_typedescr IMPLEMENTATION.
     WRITE '@KERNEL   } else if (data.constructor.name === "DataReference") {'.
     WRITE '@KERNEL     key += "|" + cl_abap_typedescr.runtimeTypeId(data.type, seen);'.
     WRITE '@KERNEL   } else {'.
-    WRITE '@KERNEL     key += "|" + unwrap(data.getLength?.()) + "|" + unwrap(data.getDecimals?.()) + "|" + unwrap(data.getConversionExit?.()) + "|" + unwrap(data.RTTIName);'.
+    WRITE '@KERNEL     key += "|" + unwrap(data.getLength?.()) + "|" + unwrap(data.getDecimals?.()) + "|" + unwrap(data.getConversionExit?.()) + "|" + unwrap(data.RTTIName) + "|" + unwrap(data.getDescription?.());'.
     WRITE '@KERNEL   }'.
     WRITE '@KERNEL   return key;'.
     WRITE '@KERNEL };'.
@@ -346,6 +378,7 @@ CLASS cl_abap_typedescr IMPLEMENTATION.
     DATA lv_any       TYPE string.
     DATA lv_convexit  TYPE string.
     DATA lv_ddicname  TYPE string.
+    DATA lv_description TYPE string.
     DATA lv_decimals  TYPE i.
     DATA lv_generic   TYPE abap_bool.
     DATA lv_length    TYPE i.
@@ -532,9 +565,11 @@ CLASS cl_abap_typedescr IMPLEMENTATION.
     WRITE '@KERNEL lv_ddicname.set(p_data.getDDICName ? p_data.getDDICName() || "" : "");'.
     WRITE '@KERNEL lv_convexit.set(p_data.getConversionExit ? p_data.getConversionExit() || "" : "");'.
     WRITE '@KERNEL lv_qualified.set(p_data.getQualifiedName ? p_data.getQualifiedName() || "" : "");'.
+    WRITE '@KERNEL lv_description.set(p_data.getDescription ? p_data.getDescription() || "" : "");'.
 
     p_descr_ref->internal_qualified_name = lv_qualified.
     p_descr_ref->internal_ddic_name = lv_ddicname.
+    p_descr_ref->internal_description = lv_description.
 
     IF lv_qualified NA '-'.
       p_descr_ref->absolute_name = lv_qualified.

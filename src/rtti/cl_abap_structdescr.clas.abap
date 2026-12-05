@@ -189,6 +189,18 @@ CLASS cl_abap_structdescr IMPLEMENTATION.
         ls_return-rollname  = ls_field-rollname.
         ls_return-convexit  = ls_field-convexit.
         ls_return-fieldtext = ls_field-fieldtext.
+        ls_return-reptext   = ls_field-reptext.
+        ls_return-scrtext_s = ls_field-scrtext_s.
+        ls_return-scrtext_m = ls_field-scrtext_m.
+        ls_return-scrtext_l = ls_field-scrtext_l.
+        ls_return-headlen   = ls_field-headlen.
+        ls_return-scrlen1   = ls_field-scrlen1.
+        ls_return-scrlen2   = ls_field-scrlen2.
+        ls_return-scrlen3   = ls_field-scrlen3.
+* a field typed with a built-in type has no data element, its text is the field's own
+        IF ls_return-fieldtext IS INITIAL.
+          ls_return-fieldtext = lo_elemdescr->internal_description.
+        ENDIF.
       ENDIF.
       APPEND ls_return TO p_field_list.
     ENDLOOP.
