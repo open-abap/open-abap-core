@@ -2,6 +2,7 @@ INTERFACE if_ixml_node PUBLIC.
   CONSTANTS:
     co_node_document      TYPE i VALUE 1,
     co_node_element       TYPE i VALUE 4,
+    co_node_attribute     TYPE i VALUE 8,
     co_node_text          TYPE i VALUE 16,
     co_node_cdata_section TYPE i VALUE 32.
 
@@ -25,7 +26,7 @@ INTERFACE if_ixml_node PUBLIC.
     is_leaf RETURNING VALUE(val) TYPE abap_bool,
     get_namespace RETURNING VALUE(val) TYPE string,
     get_value RETURNING VALUE(val) TYPE string,
-    get_type RETURNING VALUE(val) TYPE string,
+    get_type RETURNING VALUE(val) TYPE i,
     set_name IMPORTING name TYPE string,
     set_namespace_prefix IMPORTING val TYPE string,
     remove_child IMPORTING child TYPE REF TO if_ixml_node.
