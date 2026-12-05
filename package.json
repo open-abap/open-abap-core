@@ -15,10 +15,10 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@abaplint/cli": "^2.120.133",
+    "@abaplint/cli": "^2.120.135",
     "@abaplint/database-pg": "^2.11.83",
     "@abaplint/database-sqlite": "^2.14.35",
-    "@abaplint/runtime": "^2.14.43",
-    "@abaplint/transpiler-cli": "^2.14.43"
+    "@abaplint/runtime": "^2.14.46",
+    "@abaplint/transpiler-cli": "^2.14.46"
   }
 }
