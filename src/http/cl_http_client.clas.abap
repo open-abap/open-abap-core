@@ -94,7 +94,7 @@ CLASS cl_http_client IMPLEMENTATION.
       uri = lv_url+lv_path_offset.
     ELSE.
       host = lv_url.
-      uri = '/'.
+      CLEAR uri.
     ENDIF.
 
   ENDMETHOD.
