@@ -5,8 +5,24 @@ CLASS kernel_ixml_xml_to_data DEFINITION PUBLIC.
         iv_name TYPE string
         iv_ref  TYPE REF TO data
         ii_doc  TYPE REF TO if_ixml_document.
+* forgets the objects and data references restored so far, at the start of
+* every CALL TRANSFORMATION - within one call, all results share them
+    CLASS-METHODS reset.
   PRIVATE SECTION.
+    TYPES: BEGIN OF ty_object,
+             id  TYPE string,
+             ref TYPE REF TO object,
+           END OF ty_object.
+    TYPES: BEGIN OF ty_data,
+             id  TYPE string,
+             ref TYPE REF TO data,
+           END OF ty_data.
+
     CLASS-DATA mi_heap TYPE REF TO if_ixml_element.
+* the heap entries already restored: an id met again is the same object or
+* data reference, not a new one
+    CLASS-DATA mt_objects TYPE STANDARD TABLE OF ty_object WITH DEFAULT KEY.
+    CLASS-DATA mt_data    TYPE STANDARD TABLE OF ty_data WITH DEFAULT KEY.
 
     CLASS-METHODS traverse
       IMPORTING
@@ -21,6 +37,11 @@ CLASS kernel_ixml_xml_to_data DEFINITION PUBLIC.
 ENDCLASS.
 
 CLASS kernel_ixml_xml_to_data IMPLEMENTATION.
+
+  METHOD reset.
+    CLEAR mt_objects.
+    CLEAR mt_data.
+  ENDMETHOD.
 
   METHOD build.
 
@@ -83,6 +104,8 @@ CLASS kernel_ixml_xml_to_data IMPLEMENTATION.
     DATA lv_ref      TYPE REF TO data.
     DATA lv_value    TYPE string.
     DATA li_href     TYPE REF TO if_ixml_node.
+    DATA ls_object   TYPE ty_object.
+    DATA ls_data     TYPE ty_data.
 
     FIELD-SYMBOLS <any>   TYPE any.
     FIELD-SYMBOLS <field> TYPE any.
@@ -141,6 +164,18 @@ CLASS kernel_ixml_xml_to_data IMPLEMENTATION.
           ENDIF.
           lv_value = li_href->get_value( ).
           ASSERT lv_value IS NOT INITIAL.
+
+          READ TABLE mt_objects INTO ls_object WITH KEY id = lv_value.
+          IF sy-subrc = 0.
+            <any> ?= ls_object-ref.
+            RETURN.
+          ENDIF.
+          READ TABLE mt_data INTO ls_data WITH KEY id = lv_value.
+          IF sy-subrc = 0.
+            <any> ?= ls_data-ref.
+            RETURN.
+          ENDIF.
+
           li_heap = find_href_in_heap( lv_value ).
 
           li_iname = li_heap->get_attributes( )->get_named_item_ns( 'internalName' ).
@@ -154,6 +189,10 @@ CLASS kernel_ixml_xml_to_data IMPLEMENTATION.
             ASSERT lv_value IS NOT INITIAL.
 *          WRITE '@KERNEL console.dir(lv_value);'.
             WRITE '@KERNEL fs_any_.pointer.value = new abap.Classes[lv_value.get()]();'.
+* known before its attributes are restored, so a reference back to it finds it
+            ls_object-id = li_href->get_value( ).
+            ls_object-ref = <any>.
+            APPEND ls_object TO mt_objects.
 
           " li_child = ii_node->get_attributes( )->get_named_item_ns( 'href' ).
           " WRITE '@KERNEL console.dir(ii_node.get());'.
@@ -179,6 +218,9 @@ CLASS kernel_ixml_xml_to_data IMPLEMENTATION.
             " WRITE / lv_value.
             " WRITE '@KERNEL console.dir(fs_any_);'.
             CREATE DATA <any>.
+            ls_data-id = li_href->get_value( ).
+            ls_data-ref = <any>.
+            APPEND ls_data TO mt_data.
             " WRITE '@KERNEL console.dir(fs_any_);'.
 
             li_child = li_heap->get_first_child( ).
