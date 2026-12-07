@@ -79,6 +79,15 @@ ENDCLASS.
 CLASS lcl_ref_data IMPLEMENTATION.
 ENDCLASS.
 
+CLASS lcl_linked DEFINITION.
+  PUBLIC SECTION.
+    INTERFACES if_serializable_object.
+    DATA foo TYPE i.
+    DATA other TYPE REF TO lcl_linked.
+ENDCLASS.
+CLASS lcl_linked IMPLEMENTATION.
+ENDCLASS.
+
 ***********************************************
 
 CLASS ltcl_call_transformation DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
@@ -162,6 +171,11 @@ CLASS ltcl_call_transformation DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATI
     METHODS ref_unnamed_in_obj_ignored FOR TESTING RAISING cx_static_check.
     METHODS ref_unnamed_elementary FOR TESTING RAISING cx_static_check.
     METHODS options_reset_per_call FOR TESTING RAISING cx_static_check.
+    METHODS obj_cycle FOR TESTING RAISING cx_static_check.
+    METHODS obj_self_reference FOR TESTING RAISING cx_static_check.
+    METHODS obj_referenced_twice FOR TESTING RAISING cx_static_check.
+    METHODS data_ref_referenced_twice FOR TESTING RAISING cx_static_check.
+    METHODS obj_twice_new_per_call FOR TESTING RAISING cx_static_check.
 ENDCLASS.
 
 CLASS ltcl_call_transformation IMPLEMENTATION.
@@ -1783,6 +1797,176 @@ CLASS ltcl_call_transformation IMPLEMENTATION.
     cl_abap_unit_assert=>assert_char_cp(
       act = lv_xml
       exp = '*<FOO>0</FOO>*' ).
+
+  ENDMETHOD.
+
+  METHOD obj_cycle.
+
+    DATA lo_first  TYPE REF TO lcl_linked.
+    DATA lo_second TYPE REF TO lcl_linked.
+    DATA lv_xml    TYPE string.
+    DATA lv_count  TYPE i.
+
+    CREATE OBJECT lo_first.
+    lo_first->foo = 1.
+    CREATE OBJECT lo_second.
+    lo_second->foo = 2.
+    lo_first->other = lo_second.
+    lo_second->other = lo_first.
+
+    CALL TRANSFORMATION id
+      SOURCE data = lo_first
+      RESULT XML lv_xml.
+
+    FIND ALL OCCURRENCES OF ' id="o' IN lv_xml MATCH COUNT lv_count.
+    cl_abap_unit_assert=>assert_equals(
+      exp = 2
+      act = lv_count ).
+
+    CLEAR lo_first.
+    CLEAR lo_second.
+
+    CALL TRANSFORMATION id
+      SOURCE XML lv_xml
+      RESULT data = lo_first.
+
+    lo_second = lo_first->other.
+    cl_abap_unit_assert=>assert_equals(
+      exp = 1
+      act = lo_first->foo ).
+    cl_abap_unit_assert=>assert_equals(
+      exp = 2
+      act = lo_second->foo ).
+    cl_abap_unit_assert=>assert_true( boolc( lo_second->other = lo_first ) ).
+    cl_abap_unit_assert=>assert_true( boolc( lo_second <> lo_first ) ).
+
+  ENDMETHOD.
+
+  METHOD obj_self_reference.
+
+    DATA lo_obj TYPE REF TO lcl_linked.
+    DATA lv_xml TYPE string.
+
+    CREATE OBJECT lo_obj.
+    lo_obj->foo = 3.
+    lo_obj->other = lo_obj.
+
+    CALL TRANSFORMATION id
+      SOURCE data = lo_obj
+      RESULT XML lv_xml.
+
+    CLEAR lo_obj.
+
+    CALL TRANSFORMATION id
+      SOURCE XML lv_xml
+      RESULT data = lo_obj.
+
+    cl_abap_unit_assert=>assert_equals(
+      exp = 3
+      act = lo_obj->foo ).
+    cl_abap_unit_assert=>assert_true( boolc( lo_obj->other = lo_obj ) ).
+
+  ENDMETHOD.
+
+  METHOD obj_referenced_twice.
+
+    DATA: BEGIN OF data,
+            ref1 TYPE REF TO lcl_attribute,
+            ref2 TYPE REF TO lcl_attribute,
+          END OF data.
+    DATA lv_xml   TYPE string.
+    DATA lv_count TYPE i.
+
+    CREATE OBJECT data-ref1.
+    data-ref1->foo = 1.
+    data-ref2 = data-ref1.
+
+    CALL TRANSFORMATION id
+      SOURCE data = data
+      RESULT XML lv_xml.
+
+    FIND ALL OCCURRENCES OF ' id="o' IN lv_xml MATCH COUNT lv_count.
+    cl_abap_unit_assert=>assert_equals(
+      exp = 1
+      act = lv_count ).
+
+    CLEAR data.
+
+    CALL TRANSFORMATION id
+      SOURCE XML lv_xml
+      RESULT data = data.
+
+    cl_abap_unit_assert=>assert_true( boolc( data-ref1 = data-ref2 ) ).
+    data-ref1->foo = 5.
+    cl_abap_unit_assert=>assert_equals(
+      exp = 5
+      act = data-ref2->foo ).
+
+  ENDMETHOD.
+
+  METHOD data_ref_referenced_twice.
+
+    DATA: BEGIN OF data,
+            ref1 TYPE REF TO i,
+            ref2 TYPE REF TO i,
+          END OF data.
+    DATA lv_xml   TYPE string.
+    DATA lv_count TYPE i.
+
+    CREATE DATA data-ref1.
+    data-ref1->* = 7.
+    data-ref2 = data-ref1.
+
+    CALL TRANSFORMATION id
+      SOURCE data = data
+      RESULT XML lv_xml.
+
+    FIND ALL OCCURRENCES OF ' id="d' IN lv_xml MATCH COUNT lv_count.
+    cl_abap_unit_assert=>assert_equals(
+      exp = 1
+      act = lv_count ).
+
+    CLEAR data.
+
+    CALL TRANSFORMATION id
+      SOURCE XML lv_xml
+      RESULT data = data.
+
+    cl_abap_unit_assert=>assert_equals(
+      exp = 7
+      act = data-ref2->* ).
+    data-ref1->* = 8.
+    cl_abap_unit_assert=>assert_equals(
+      exp = 8
+      act = data-ref2->* ).
+
+  ENDMETHOD.
+
+  METHOD obj_twice_new_per_call.
+
+    DATA lo_obj    TYPE REF TO lcl_attribute.
+    DATA lo_first  TYPE REF TO lcl_attribute.
+    DATA lo_second TYPE REF TO lcl_attribute.
+    DATA lv_xml    TYPE string.
+
+    CREATE OBJECT lo_obj.
+    lo_obj->foo = 4.
+
+    CALL TRANSFORMATION id
+      SOURCE data = lo_obj
+      RESULT XML lv_xml.
+
+    CALL TRANSFORMATION id
+      SOURCE XML lv_xml
+      RESULT data = lo_first.
+    CALL TRANSFORMATION id
+      SOURCE XML lv_xml
+      RESULT data = lo_second.
+
+    cl_abap_unit_assert=>assert_true( boolc( lo_first <> lo_second ) ).
+    cl_abap_unit_assert=>assert_equals(
+      exp = 4
+      act = lo_second->foo ).
 
   ENDMETHOD.
 

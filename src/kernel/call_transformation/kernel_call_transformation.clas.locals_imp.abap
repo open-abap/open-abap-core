@@ -18,9 +18,23 @@ CLASS lcl_heap DEFINITION.
       RETURNING
         VALUE(rv_xml) TYPE string.
   PRIVATE SECTION.
+    TYPES: BEGIN OF ty_object,
+             ref TYPE REF TO object,
+             id  TYPE string,
+           END OF ty_object.
+    TYPES: BEGIN OF ty_data,
+             ref TYPE REF TO data,
+             id  TYPE string,
+           END OF ty_data.
+
     DATA mv_counter         TYPE i.
     DATA mv_data            TYPE string.
     DATA mv_technical_types TYPE string.
+* every object and data reference is written once, a second reference to it
+* refers to the id it got - also a reference back to an object that is
+* still being written, so a cycle ends
+    DATA mt_objects         TYPE STANDARD TABLE OF ty_object WITH DEFAULT KEY.
+    DATA mt_data            TYPE STANDARD TABLE OF ty_data WITH DEFAULT KEY.
 
     METHODS has_technical_type
       IMPORTING
@@ -101,7 +115,15 @@ CLASS lcl_heap IMPLEMENTATION.
     DATA lo_data_to_xml TYPE REF TO lcl_data_to_xml.
     DATA lv_counter     LIKE mv_counter.
     DATA lx_reference   TYPE REF TO cx_reference_not_serializable.
+    DATA ls_data        TYPE ty_data.
 
+
+    ls_data-ref = iv_ref.
+    READ TABLE mt_data INTO ls_data WITH KEY ref = ls_data-ref.
+    IF sy-subrc = 0.
+      rv_id = ls_data-id.
+      RETURN.
+    ENDIF.
 
     IF has_technical_type( iv_ref ) = abap_true.
       IF mv_technical_types = kernel_call_transformation=>gc_options-ignore.
@@ -115,6 +137,8 @@ CLASS lcl_heap IMPLEMENTATION.
 
     mv_counter = mv_counter + 1.
     lv_counter = mv_counter.
+    ls_data-id = |{ lv_counter }|.
+    APPEND ls_data TO mt_data.
 
     lo_descr ?= cl_abap_typedescr=>describe_by_data( iv_ref ).
     lv_name = lo_descr->relative_name.
@@ -126,7 +150,7 @@ CLASS lcl_heap IMPLEMENTATION.
     REPLACE ALL OCCURRENCES OF '=>' IN lv_name WITH '.'.
 
     lv_data = lv_data &&
-      |<prg:{ lv_name } xmlns:prg="http://www.sap.com/abapxml/classes/class-pool/TODO" id="d{ mv_counter }">|.
+      |<prg:{ lv_name } xmlns:prg="http://www.sap.com/abapxml/classes/class-pool/TODO" id="d{ lv_counter }">|.
     lv_data = lv_data && lo_data_to_xml->run(
       iv_name = 'DATAREF'
       iv_ref  = iv_ref ).
@@ -149,11 +173,21 @@ CLASS lcl_heap IMPLEMENTATION.
     DATA lv_internal     TYPE string.
     DATA lv_data         TYPE string.
     DATA lv_counter      LIKE mv_counter.
+    DATA ls_object       TYPE ty_object.
 
     FIELD-SYMBOLS <any> TYPE any.
 
+    ls_object-ref = iv_ref.
+    READ TABLE mt_objects INTO ls_object WITH KEY ref = ls_object-ref.
+    IF sy-subrc = 0.
+      rv_id = ls_object-id.
+      RETURN.
+    ENDIF.
+
     mv_counter = mv_counter + 1.
     lv_counter = mv_counter.
+    ls_object-id = |{ lv_counter }|.
+    APPEND ls_object TO mt_objects.
 
     lo_descr ?= cl_abap_typedescr=>describe_by_object_ref( iv_ref ).
     lv_name = lo_descr->relative_name.
@@ -171,7 +205,7 @@ CLASS lcl_heap IMPLEMENTATION.
         EXPORTING
           io_heap = me.
       lv_data = lv_data &&
-        |<prg:{ lv_name } xmlns:prg="http://www.sap.com/abapxml/classes/class-pool/TODO" id="o{ mv_counter }" internalName="{ lv_internal }">| &&
+        |<prg:{ lv_name } xmlns:prg="http://www.sap.com/abapxml/classes/class-pool/TODO" id="o{ lv_counter }" internalName="{ lv_internal }">| &&
         |<local.{ lv_name }>|.
       LOOP AT lo_descr->attributes INTO ls_attribute WHERE is_class = abap_false.
         ASSIGN iv_ref->(ls_attribute-name) TO <any>.
@@ -187,7 +221,7 @@ CLASS lcl_heap IMPLEMENTATION.
         |</prg:{ lv_name }>|.
     ELSE.
       lv_data = lv_data &&
-        |<prg:{ lv_name } xmlns:prg="http://www.sap.com/abapxml/classes/class-pool/TODO" id="o{ mv_counter }"/>|.
+        |<prg:{ lv_name } xmlns:prg="http://www.sap.com/abapxml/classes/class-pool/TODO" id="o{ lv_counter }"/>|.
     ENDIF.
 
     mv_data = mv_data && lv_data.
