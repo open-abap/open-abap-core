@@ -25,6 +25,8 @@ INTERFACE if_package PUBLIC.
     IMPORTING
       i_transport_request TYPE trkorr OPTIONAL
       i_suppress_dialog   TYPE abap_bool OPTIONAL
+    EXPORTING
+      e_transport_request TYPE trkorr
     EXCEPTIONS
       object_invalid
       object_not_changeable
@@ -34,6 +36,8 @@ INTERFACE if_package PUBLIC.
       intern_err.
 
   METHODS delete
+    IMPORTING
+      i_suppress_dialog TYPE flag DEFAULT abap_false
     EXCEPTIONS
       object_not_empty
       object_not_changeable
