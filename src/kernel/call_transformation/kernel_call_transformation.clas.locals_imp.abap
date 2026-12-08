@@ -174,6 +174,7 @@ CLASS lcl_heap IMPLEMENTATION.
     DATA lv_data         TYPE string.
     DATA lv_counter      LIKE mv_counter.
     DATA ls_object       TYPE ty_object.
+    DATA lo_object       TYPE REF TO object.
 
     FIELD-SYMBOLS <any> TYPE any.
 
@@ -207,8 +208,11 @@ CLASS lcl_heap IMPLEMENTATION.
       lv_data = lv_data &&
         |<prg:{ lv_name } xmlns:prg="http://www.sap.com/abapxml/classes/class-pool/TODO" id="o{ lv_counter }" internalName="{ lv_internal }">| &&
         |<local.{ lv_name }>|.
+      " through OBJECT: the reference may be typed with an interface, which reaches
+      " only the components of that interface, not the attributes of the class
+      lo_object = iv_ref.
       LOOP AT lo_descr->attributes INTO ls_attribute WHERE is_class = abap_false.
-        ASSIGN iv_ref->(ls_attribute-name) TO <any>.
+        ASSIGN lo_object->(ls_attribute-name) TO <any>.
         ASSERT sy-subrc = 0.
         REPLACE FIRST OCCURRENCE OF '~' IN ls_attribute-name WITH '.'.
         GET REFERENCE OF <any> INTO lv_ref.

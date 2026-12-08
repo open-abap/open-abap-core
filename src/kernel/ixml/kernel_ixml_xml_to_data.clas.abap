@@ -106,6 +106,7 @@ CLASS kernel_ixml_xml_to_data IMPLEMENTATION.
     DATA li_href     TYPE REF TO if_ixml_node.
     DATA ls_object   TYPE ty_object.
     DATA ls_data     TYPE ty_data.
+    DATA lo_object   TYPE REF TO object.
 
     FIELD-SYMBOLS <any>   TYPE any.
     FIELD-SYMBOLS <field> TYPE any.
@@ -197,6 +198,9 @@ CLASS kernel_ixml_xml_to_data IMPLEMENTATION.
           " li_child = ii_node->get_attributes( )->get_named_item_ns( 'href' ).
           " WRITE '@KERNEL console.dir(ii_node.get());'.
 
+            " through OBJECT: the reference may be typed with an interface, which reaches
+            " only the components of that interface, not the attributes of the class
+            lo_object = <any>.
             li_iterator = li_heap->get_first_child( )->get_children( )->create_iterator( ).
             DO.
               li_child = li_iterator->get_next( ).
@@ -206,7 +210,7 @@ CLASS kernel_ixml_xml_to_data IMPLEMENTATION.
               lv_name = li_child->get_name( ).
               REPLACE FIRST OCCURRENCE OF '.' IN lv_name WITH '~'.
 
-              ASSIGN <any>->(lv_name) TO <field>.
+              ASSIGN lo_object->(lv_name) TO <field>.
               IF sy-subrc = 0.
                 GET REFERENCE OF <field> INTO lv_ref.
                 traverse( ii_node = li_child
