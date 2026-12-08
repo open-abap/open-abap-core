@@ -1,6 +1,7 @@
 INTERFACE if_ixml_element PUBLIC.
   INTERFACES if_ixml_node.
 
+  ALIASES get_type FOR if_ixml_node~get_type.
   ALIASES remove_child FOR if_ixml_node~remove_child.
   ALIASES create_iterator_filtered FOR if_ixml_node~create_iterator_filtered.
   ALIASES create_filter_name FOR if_ixml_node~create_filter_name.

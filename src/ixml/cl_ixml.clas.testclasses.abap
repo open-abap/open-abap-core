@@ -118,6 +118,8 @@ CLASS ltcl_xml DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS add_stuff FOR TESTING RAISING cx_static_check.
     METHODS create_attribute_ns FOR TESTING RAISING cx_static_check.
     METHODS create_text FOR TESTING RAISING cx_static_check.
+    METHODS get_type FOR TESTING RAISING cx_static_check.
+    METHODS get_type_parsed FOR TESTING RAISING cx_static_check.
     METHODS spaces FOR TESTING RAISING cx_static_check.
     METHODS spaces_inner FOR TESTING RAISING cx_static_check.
     METHODS top_attr FOR TESTING RAISING cx_static_check.
@@ -2450,6 +2452,61 @@ CLASS ltcl_xml IMPLEMENTATION.
     cl_abap_unit_assert=>assert_char_cp(
       act = lv_xml
       exp = '*<root>hello</root>' ).
+  ENDMETHOD.
+
+  METHOD get_type.
+    DATA li_root TYPE REF TO if_ixml_element.
+    DATA li_text TYPE REF TO if_ixml_text.
+    DATA li_attr TYPE REF TO if_ixml_attribute.
+
+    li_root = mi_document->create_simple_element(
+      name   = 'root'
+      parent = mi_document ).
+    li_root->set_attribute( name  = 'foo'
+                            value = 'bar' ).
+    li_text = mi_document->create_text( 'hello' ).
+    li_attr = mi_document->create_attribute_ns( 'attr' ).
+
+    cl_abap_unit_assert=>assert_equals(
+      act = mi_document->get_type( )
+      exp = if_ixml_node=>co_node_document ).
+    cl_abap_unit_assert=>assert_equals(
+      act = li_root->get_type( )
+      exp = if_ixml_node=>co_node_element ).
+    cl_abap_unit_assert=>assert_equals(
+      act = li_text->get_type( )
+      exp = if_ixml_node=>co_node_text ).
+    cl_abap_unit_assert=>assert_equals(
+      act = li_attr->get_type( )
+      exp = if_ixml_node=>co_node_attribute ).
+    cl_abap_unit_assert=>assert_equals(
+      act = li_root->get_attributes( )->get_named_item( 'foo' )->get_type( )
+      exp = if_ixml_node=>co_node_attribute ).
+    cl_abap_unit_assert=>assert_equals(
+      act = li_root->clone( )->get_type( )
+      exp = if_ixml_node=>co_node_element ).
+  ENDMETHOD.
+
+  METHOD get_type_parsed.
+    DATA li_root TYPE REF TO if_ixml_element.
+    DATA li_item TYPE REF TO if_ixml_node.
+
+    li_root = parse( |<root a="1"><item>text</item><item><![CDATA[x]]></item></root>| )->get_root_element( ).
+    li_item = li_root->get_first_child( ).
+
+    cl_abap_unit_assert=>assert_equals(
+      act = li_root->get_type( )
+      exp = if_ixml_node=>co_node_element ).
+    cl_abap_unit_assert=>assert_equals(
+      act = li_root->get_attributes( )->get_named_item( 'a' )->get_type( )
+      exp = if_ixml_node=>co_node_attribute ).
+    cl_abap_unit_assert=>assert_equals(
+      act = li_item->get_first_child( )->get_type( )
+      exp = if_ixml_node=>co_node_text ).
+    li_item = li_item->get_next( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = li_item->get_first_child( )->get_type( )
+      exp = if_ixml_node=>co_node_cdata_section ).
   ENDMETHOD.
 
   METHOD spaces.

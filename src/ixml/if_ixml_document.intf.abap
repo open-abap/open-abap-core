@@ -1,6 +1,7 @@
 INTERFACE if_ixml_document PUBLIC.
   INTERFACES if_ixml_node.
 
+  ALIASES get_type FOR if_ixml_node~get_type.
   ALIASES create_filter_name_ns FOR if_ixml_node~create_filter_name_ns.
   ALIASES create_filter_name FOR if_ixml_node~create_filter_name.
   ALIASES append_child FOR if_ixml_node~append_child.

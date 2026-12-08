@@ -169,6 +169,8 @@ CLASS kernel_call_transformation IMPLEMENTATION.
       RAISE EXCEPTION TYPE cx_xslt_runtime_error.
     ENDIF.
 
+    kernel_ixml_xml_to_data=>reset( ).
+
 * output = is an ABAP internal table, dynamic result parameter
     WRITE '@KERNEL if (INPUT.result.constructor.name === "Table") {'.
     WRITE '@KERNEL lt_rtab = INPUT.result;'.
@@ -200,6 +202,9 @@ CLASS kernel_call_transformation IMPLEMENTATION.
     ENDIF.
     WRITE '@KERNEL }'.
     WRITE '@KERNEL }'.
+
+* the restored objects are the caller's now, the kernel keeps no reference
+    kernel_ixml_xml_to_data=>reset( ).
 
   ENDMETHOD.
 

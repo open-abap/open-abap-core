@@ -392,7 +392,8 @@ CLASS lcl_node DEFINITION.
 
     METHODS constructor
       IMPORTING
-        ii_parent TYPE REF TO if_ixml_node OPTIONAL.
+        ii_parent TYPE REF TO if_ixml_node OPTIONAL
+        iv_type   TYPE i DEFAULT if_ixml_node=>co_node_element.
 
     METHODS set_parent
       IMPORTING
@@ -406,6 +407,8 @@ CLASS lcl_node DEFINITION.
     DATA mv_namespace  TYPE string.
 * internal representation is unescaped
     DATA mv_value      TYPE string.
+* the kind of node, one of the co_node_* constants of if_ixml_node
+    DATA mv_type       TYPE i.
 
     DATA mo_children   TYPE REF TO lcl_node_list.
     DATA mi_parent     TYPE REF TO if_ixml_node.
@@ -470,6 +473,7 @@ CLASS lcl_node IMPLEMENTATION.
     CREATE OBJECT mo_children TYPE lcl_node_list.
     CREATE OBJECT mi_attributes TYPE lcl_named_node_map.
     mi_parent = ii_parent.
+    mv_type = iv_type.
 
     IF mi_parent IS NOT INITIAL.
       ii_parent->append_child( me ).
@@ -530,12 +534,13 @@ CLASS lcl_node IMPLEMENTATION.
     lo_clone->mv_name      = mv_name.
     lo_clone->mv_namespace = mv_namespace.
     lo_clone->mv_value     = mv_value.
+    lo_clone->mv_type      = mv_type.
 
     DO mi_attributes->get_length( ) TIMES.
       lv_index = sy-index.
       li_attr = mi_attributes->get_item( lv_index ).
 
-      CREATE OBJECT lo_attr.
+      CREATE OBJECT lo_attr EXPORTING iv_type = if_ixml_node=>co_node_attribute.
       lo_attr->mv_name      = li_attr->get_name( ).
       lo_attr->mv_namespace = li_attr->get_namespace_prefix( ).
       lo_attr->mv_value     = li_attr->get_value( ).
@@ -981,7 +986,9 @@ CLASS lcl_node IMPLEMENTATION.
 
   METHOD if_ixml_element~set_attribute_ns.
     DATA lo_node TYPE REF TO if_ixml_node.
-    CREATE OBJECT lo_node TYPE lcl_node.
+    CREATE OBJECT lo_node TYPE lcl_node
+      EXPORTING
+        iv_type = if_ixml_node=>co_node_attribute.
     lo_node->set_name( name ).
     lo_node->set_value( value ).
     lo_node->set_namespace_prefix( prefix ).
@@ -1110,7 +1117,7 @@ CLASS lcl_node IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD if_ixml_node~get_type.
-    ASSERT 1 = 'todo'.
+    val = mv_type.
   ENDMETHOD.
 
   METHOD if_ixml_node~set_name.
@@ -1154,7 +1161,9 @@ CLASS lcl_document IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD constructor.
-    CREATE OBJECT mi_node TYPE lcl_node.
+    CREATE OBJECT mi_node TYPE lcl_node
+      EXPORTING
+        iv_type = if_ixml_node=>co_node_document.
     mi_node->if_ixml_node~set_name( '#document' ).
   ENDMETHOD.
 
@@ -1310,7 +1319,9 @@ CLASS lcl_document IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD if_ixml_document~create_attribute_ns.
-    CREATE OBJECT rval TYPE lcl_node.
+    CREATE OBJECT rval TYPE lcl_node
+      EXPORTING
+        iv_type = if_ixml_node=>co_node_attribute.
     rval->if_ixml_node~set_name( name ).
     rval->if_ixml_node~set_namespace_prefix( prefix ).
   ENDMETHOD.
@@ -1451,7 +1462,9 @@ CLASS lcl_document IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD if_ixml_document~create_text.
-    CREATE OBJECT rval TYPE lcl_node.
+    CREATE OBJECT rval TYPE lcl_node
+      EXPORTING
+        iv_type = if_ixml_node=>co_node_text.
     rval->if_ixml_node~set_name( '#text' ).
     rval->if_ixml_node~set_value( string ).
   ENDMETHOD.
@@ -1762,7 +1775,10 @@ CLASS lcl_parser IMPLEMENTATION.
         lv_value = lv_xml+c_cdata_length.
         lv_value = lv_value(lv_length).
 
-        CREATE OBJECT lo_node EXPORTING ii_parent = lo_parent.
+        CREATE OBJECT lo_node
+          EXPORTING
+            ii_parent = lo_parent
+            iv_type   = if_ixml_node=>co_node_cdata_section.
         lo_node->if_ixml_node~set_name( '#text' ).
         lo_node->if_ixml_node~set_value( lv_value ).
 
@@ -1825,7 +1841,10 @@ CLASS lcl_parser IMPLEMENTATION.
           lv_offset = strlen( lv_xml ).
         ENDIF.
         lv_value = lv_xml(lv_offset).
-        CREATE OBJECT lo_node EXPORTING ii_parent = lo_parent.
+        CREATE OBJECT lo_node
+          EXPORTING
+            ii_parent = lo_parent
+            iv_type   = if_ixml_node=>co_node_text.
         lo_node->if_ixml_node~set_name( '#text' ).
         lo_node->if_ixml_node~set_value( lcl_escape=>unescape_value( lv_value ) ).
         lv_in_element = abap_false.
@@ -1887,7 +1906,9 @@ CLASS lcl_parser IMPLEMENTATION.
         lv_value = lv_dquoted.
       ENDIF.
 
-      CREATE OBJECT li_node TYPE lcl_node.
+      CREATE OBJECT li_node TYPE lcl_node
+        EXPORTING
+          iv_type = if_ixml_node=>co_node_attribute.
 * r:id is the attribute id with the prefix r, get_name returns the local part
       CLEAR lv_prefix.
       IF lv_name CA ':'.

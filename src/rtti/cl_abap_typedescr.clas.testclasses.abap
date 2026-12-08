@@ -1110,3 +1110,68 @@ CLASS ltcl_absolute_names IMPLEMENTATION.
 
 ENDCLASS.
 
+
+CLASS ltcl_ddic_header DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
+  PRIVATE SECTION.
+    METHODS transparent_table FOR TESTING RAISING cx_static_check.
+    METHODS structure FOR TESTING RAISING cx_static_check.
+    METHODS data_element FOR TESTING RAISING cx_static_check.
+    METHODS no_ddic_type FOR TESTING RAISING cx_static_check.
+ENDCLASS.
+
+CLASS ltcl_ddic_header IMPLEMENTATION.
+
+  METHOD transparent_table.
+    DATA ls_header TYPE x030l.
+    ls_header = cl_abap_typedescr=>describe_by_name( 'T100' )->get_ddic_header( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_header-tabname
+      exp = 'T100' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_header-tabtype
+      exp = 'T' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_header-tabform
+      exp = 'T' ).
+  ENDMETHOD.
+
+  METHOD structure.
+    DATA ls_header TYPE x030l.
+    ls_header = cl_abap_typedescr=>describe_by_name( 'SYMSG' )->get_ddic_header( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_header-tabname
+      exp = 'SYMSG' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_header-tabtype
+      exp = 'J' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_header-tabform
+      exp = 'J' ).
+  ENDMETHOD.
+
+  METHOD data_element.
+    DATA ls_header TYPE x030l.
+    ls_header = cl_abap_typedescr=>describe_by_name( 'PROGNAME' )->get_ddic_header( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_header-tabname
+      exp = 'PROGNAME' ).
+  ENDMETHOD.
+
+  METHOD no_ddic_type.
+    TYPES: BEGIN OF ty_local,
+             field TYPE i,
+           END OF ty_local.
+    DATA ls_local  TYPE ty_local.
+    DATA lo_descr  TYPE REF TO cl_abap_typedescr.
+    lo_descr = cl_abap_typedescr=>describe_by_data( ls_local ).
+    lo_descr->get_ddic_header(
+      EXCEPTIONS
+        not_found    = 1
+        no_ddic_type = 2
+        OTHERS       = 3 ).
+    cl_abap_unit_assert=>assert_equals(
+      act = sy-subrc
+      exp = 2 ).
+  ENDMETHOD.
+
+ENDCLASS.

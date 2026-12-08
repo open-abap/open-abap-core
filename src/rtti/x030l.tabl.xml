@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_TABL" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <DD02V>
+    <TABNAME>X030L</TABNAME>
+    <DDLANGUAGE>E</DDLANGUAGE>
+    <TABCLASS>INTTAB</TABCLASS>
+    <DDTEXT>Nametab Header, Database Structure DDNTT</DDTEXT>
+    <EXCLASS>1</EXCLASS>
+   </DD02V>
+   <DD03P_TABLE>
+    <DD03P>
+     <FIELDNAME>TABNAME</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>C</INTTYPE>
+     <INTLEN>000060</INTLEN>
+     <DATATYPE>CHAR</DATATYPE>
+     <LENG>000030</LENG>
+     <MASK>  CHAR</MASK>
+     <DDTEXT>Table Name</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>DBASE</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>C</INTTYPE>
+     <INTLEN>000002</INTLEN>
+     <DATATYPE>CHAR</DATATYPE>
+     <LENG>000001</LENG>
+     <MASK>  CHAR</MASK>
+     <DDTEXT>Internal Name for Database</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>UUID</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>X</INTTYPE>
+     <INTLEN>000016</INTLEN>
+     <DATATYPE>RAW</DATATYPE>
+     <LENG>000016</LENG>
+     <MASK>   RAW</MASK>
+     <DDTEXT>Global Unique ID for table</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>CRSTAMP</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>C</INTTYPE>
+     <INTLEN>000028</INTLEN>
+     <DATATYPE>CHAR</DATATYPE>
+     <LENG>000014</LENG>
+     <MASK>  CHAR</MASK>
+     <DDTEXT>Time of nametab generation</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>ABSTAMP</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>C</INTTYPE>
+     <INTLEN>000028</INTLEN>
+     <DATATYPE>CHAR</DATATYPE>
+     <LENG>000014</LENG>
+     <MASK>  CHAR</MASK>
+     <DDTEXT>ABAP Time Stamp</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>DYSTAMP</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>C</INTTYPE>
+     <INTLEN>000028</INTLEN>
+     <DATATYPE>CHAR</DATATYPE>
+     <LENG>000014</LENG>
+     <MASK>  CHAR</MASK>
+     <DDTEXT>Screen time stamp</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>FLDCNT</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>X</INTTYPE>
+     <INTLEN>000002</INTLEN>
+     <DATATYPE>RAW</DATATYPE>
+     <LENG>000002</LENG>
+     <MASK>   RAW</MASK>
+     <DDTEXT>Number of table fields</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>TABLEN</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>X</INTTYPE>
+     <INTLEN>000004</INTLEN>
+     <DATATYPE>RAW</DATATYPE>
+     <LENG>000004</LENG>
+     <MASK>   RAW</MASK>
+     <DDTEXT>Table length in bytes</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>KEYCNT</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>X</INTTYPE>
+     <INTLEN>000001</INTLEN>
+     <DATATYPE>RAW</DATATYPE>
+     <LENG>000001</LENG>
+     <MASK>   RAW</MASK>
+     <DDTEXT>Number of key fields in table</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>KEYLEN</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>X</INTTYPE>
+     <INTLEN>000002</INTLEN>
+     <DATATYPE>RAW</DATATYPE>
+     <LENG>000002</LENG>
+     <MASK>   RAW</MASK>
+     <DDTEXT>Length of Table Key in Bytes</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>CLPOS</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>X</INTTYPE>
+     <INTLEN>000001</INTLEN>
+     <DATATYPE>RAW</DATATYPE>
+     <LENG>000001</LENG>
+     <MASK>   RAW</MASK>
+     <DDTEXT>Position number of the client field in the table</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>TABTYPE</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>C</INTTYPE>
+     <INTLEN>000002</INTLEN>
+     <DATATYPE>CHAR</DATATYPE>
+     <LENG>000001</LENG>
+     <MASK>  CHAR</MASK>
+     <DDTEXT>Type of the Dictionary object</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>TABFORM</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>C</INTTYPE>
+     <INTLEN>000002</INTLEN>
+     <DATATYPE>CHAR</DATATYPE>
+     <LENG>000001</LENG>
+     <MASK>  CHAR</MASK>
+     <DDTEXT>How the Dictionary object is implemented in the database</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>REFNAME</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>C</INTTYPE>
+     <INTLEN>000060</INTLEN>
+     <DATATYPE>CHAR</DATATYPE>
+     <LENG>000030</LENG>
+     <MASK>  CHAR</MASK>
+     <DDTEXT>Name of physical table (for pool/cluster/view)</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>FLAGBYTE</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>X</INTTYPE>
+     <INTLEN>000001</INTLEN>
+     <DATATYPE>RAW</DATATYPE>
+     <LENG>000001</LENG>
+     <MASK>   RAW</MASK>
+     <DDTEXT>Flag of length 1 byte for table attributes</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>EXROUT</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>X</INTTYPE>
+     <INTLEN>000001</INTLEN>
+     <DATATYPE>RAW</DATATYPE>
+     <LENG>000001</LENG>
+     <MASK>   RAW</MASK>
+     <DDTEXT>Flag if table to be compressed</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>FLAG3</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>X</INTTYPE>
+     <INTLEN>000001</INTLEN>
+     <DATATYPE>RAW</DATATYPE>
+     <LENG>000001</LENG>
+     <MASK>   RAW</MASK>
+     <DDTEXT>Flag of length 1 byte for table attributes</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>FLAG4</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>X</INTTYPE>
+     <INTLEN>000001</INTLEN>
+     <DATATYPE>RAW</DATATYPE>
+     <LENG>000001</LENG>
+     <MASK>   RAW</MASK>
+     <DDTEXT>Flag of length 1 byte for table attributes</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>FLAG5</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>X</INTTYPE>
+     <INTLEN>000001</INTLEN>
+     <DATATYPE>RAW</DATATYPE>
+     <LENG>000001</LENG>
+     <MASK>   RAW</MASK>
+     <DDTEXT>Flag of length 1 byte for table attributes</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>FLAG6</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>X</INTTYPE>
+     <INTLEN>000001</INTLEN>
+     <DATATYPE>RAW</DATATYPE>
+     <LENG>000001</LENG>
+     <MASK>   RAW</MASK>
+     <DDTEXT>Flag of length 1 byte for table attributes</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>BUFSTATE</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>C</INTTYPE>
+     <INTLEN>000002</INTLEN>
+     <DATATYPE>CHAR</DATATYPE>
+     <LENG>000001</LENG>
+     <MASK>  CHAR</MASK>
+     <DDTEXT>Buffering type of table</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>BUFPARM</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>X</INTTYPE>
+     <INTLEN>000002</INTLEN>
+     <DATATYPE>RAW</DATATYPE>
+     <LENG>000002</LENG>
+     <MASK>   RAW</MASK>
+     <DDTEXT>Supplementary information in generic buffering</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>ALIGN</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>X</INTTYPE>
+     <INTLEN>000001</INTLEN>
+     <DATATYPE>RAW</DATATYPE>
+     <LENG>000001</LENG>
+     <MASK>   RAW</MASK>
+     <DDTEXT>Table alignment</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>POINTERLG</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>X</INTTYPE>
+     <INTLEN>000001</INTLEN>
+     <DATATYPE>RAW</DATATYPE>
+     <LENG>000001</LENG>
+     <MASK>   RAW</MASK>
+     <DDTEXT>Pointer length with which nametab was generated</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>UNICODELG</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>X</INTTYPE>
+     <INTLEN>000001</INTLEN>
+     <DATATYPE>RAW</DATATYPE>
+     <LENG>000001</LENG>
+     <MASK>   RAW</MASK>
+     <DDTEXT>Unicode length with which runtime object was generated</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>COMPCNT</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>X</INTTYPE>
+     <INTLEN>000002</INTLEN>
+     <DATATYPE>RAW</DATATYPE>
+     <LENG>000002</LENG>
+     <MASK>   RAW</MASK>
+     <DDTEXT>ABAP Dictionary: Number of Fields with Depth 0</DDTEXT>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>LEAFCNT</FIELDNAME>
+     <ADMINFIELD>0</ADMINFIELD>
+     <INTTYPE>X</INTTYPE>
+     <INTLEN>000002</INTLEN>
+     <DATATYPE>RAW</DATATYPE>
+     <LENG>000002</LENG>
+     <MASK>   RAW</MASK>
+     <DDTEXT>ABAP Dictionary: Leaf Content of Structure</DDTEXT>
+    </DD03P>
+   </DD03P_TABLE>
+  </asx:values>
+ </asx:abap>
+</abapGit>
