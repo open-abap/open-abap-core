@@ -39,9 +39,67 @@ CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS non_compareable5 FOR TESTING RAISING cx_static_check.
     METHODS non_compareable6 FOR TESTING RAISING cx_static_check.
     METHODS zero_tol FOR TESTING RAISING cx_static_check.
+    METHODS table_contains FOR TESTING RAISING cx_static_check.
+    METHODS table_contains_structure FOR TESTING RAISING cx_static_check.
+    METHODS table_contains_fail FOR TESTING RAISING cx_static_check.
+    METHODS table_contains_empty FOR TESTING RAISING cx_static_check.
 ENDCLASS.
 
 CLASS ltcl_test IMPLEMENTATION.
+
+  METHOD table_contains.
+    DATA tab TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
+    APPEND `foo` TO tab.
+    APPEND `bar` TO tab.
+    cl_abap_unit_assert=>assert_table_contains(
+      line  = `bar`
+      table = tab ).
+  ENDMETHOD.
+
+  METHOD table_contains_structure.
+    TYPES: BEGIN OF ty_row,
+             key   TYPE i,
+             value TYPE string,
+           END OF ty_row.
+    DATA tab TYPE HASHED TABLE OF ty_row WITH UNIQUE KEY key.
+    DATA row TYPE ty_row.
+    row-key = 1.
+    row-value = `one`.
+    INSERT row INTO TABLE tab.
+    row-key = 2.
+    row-value = `two`.
+    INSERT row INTO TABLE tab.
+    cl_abap_unit_assert=>assert_table_contains(
+      line  = row
+      table = tab ).
+  ENDMETHOD.
+
+  METHOD table_contains_fail.
+    DATA tab TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
+    DATA lx_assert TYPE REF TO kernel_cx_assert.
+    APPEND `foo` TO tab.
+    TRY.
+        cl_abap_unit_assert=>assert_table_contains(
+          line  = `bar`
+          table = tab ).
+        ASSERT 1 = 2.
+      CATCH kernel_cx_assert INTO lx_assert.
+        cl_abap_unit_assert=>assert_char_cp(
+          act = lx_assert->msg
+          exp = '*bar*' ).
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD table_contains_empty.
+    DATA tab TYPE STANDARD TABLE OF i WITH DEFAULT KEY.
+    TRY.
+        cl_abap_unit_assert=>assert_table_contains(
+          line  = 1
+          table = tab ).
+        ASSERT 1 = 2.
+      CATCH kernel_cx_assert ##NO_HANDLER.
+    ENDTRY.
+  ENDMETHOD.
 
   METHOD zero_tol.
     cl_abap_unit_assert=>assert_equals(
