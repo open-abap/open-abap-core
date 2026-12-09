@@ -18,14 +18,17 @@ CLASS ltcl_scan DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS stokes FOR TESTING RAISING cx_static_check.
     METHODS a_select FOR TESTING RAISING cx_static_check.
 
-    DATA tokens TYPE STANDARD TABLE OF stokesx WITH DEFAULT KEY.
-    DATA statements TYPE STANDARD TABLE OF sstmnt WITH DEFAULT KEY.
+    TYPES ty_stokesx TYPE STANDARD TABLE OF stokesx WITH DEFAULT KEY.
+    TYPES ty_sstmnt TYPE STANDARD TABLE OF sstmnt WITH DEFAULT KEY.
+
+    DATA tokens TYPE ty_stokesx.
+    DATA statements TYPE ty_sstmnt.
     METHODS scan IMPORTING source TYPE string.
     METHODS dump_tokens
-      IMPORTING tokens      TYPE kernel_scan_abap_source=>ty_stokesx
+      IMPORTING tokens      TYPE ty_stokesx
       RETURNING VALUE(dump) TYPE string.
     METHODS dump_statements
-      IMPORTING statements  TYPE kernel_scan_abap_source=>ty_sstmnt
+      IMPORTING statements  TYPE ty_sstmnt
       RETURNING VALUE(dump) TYPE string.
 ENDCLASS.
 
