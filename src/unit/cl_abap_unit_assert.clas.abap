@@ -162,6 +162,17 @@ CLASS cl_abap_unit_assert DEFINITION PUBLIC.
         RETURNING
           VALUE(assertion_failed) TYPE abap_bool.
 
+    CLASS-METHODS
+      assert_table_contains
+        IMPORTING
+          line                    TYPE any
+          table                   TYPE ANY TABLE
+          msg                     TYPE csequence OPTIONAL
+          quit                    TYPE i OPTIONAL
+          level                   TYPE i OPTIONAL
+        RETURNING
+          VALUE(assertion_failed) TYPE abap_bool.
+
   PRIVATE SECTION.
     CLASS-METHODS
       compare_tables
@@ -270,6 +281,30 @@ CLASS cl_abap_unit_assert IMPLEMENTATION.
           actual   = text
           msg      = msg.
     ENDIF.
+  ENDMETHOD.
+
+  METHOD assert_table_contains.
+    DATA lv_msg TYPE string.
+    FIELD-SYMBOLS <row> TYPE any.
+
+    LOOP AT table ASSIGNING <row>.
+      TRY.
+          assert_equals(
+            act = <row>
+            exp = line ).
+          RETURN.
+        CATCH kernel_cx_assert.
+      ENDTRY.
+    ENDLOOP.
+
+    IF msg <> ''.
+      lv_msg = msg.
+    ELSE.
+      lv_msg = |Expected table to contain line '{ lcl_dump=>to_string( line ) }'|.
+    ENDIF.
+    RAISE EXCEPTION TYPE kernel_cx_assert
+      EXPORTING
+        msg = lv_msg.
   ENDMETHOD.
 
   METHOD abort.
