@@ -205,6 +205,17 @@ CLASS cl_abap_typedescr IMPLEMENTATION.
       RETURN.
     ENDIF.
 
+* a local class of a class pool, \CLASS-POOL=ZCL_X\CLASS=LCL_Y, by the internal name the runtime registers it
+* under, a global class or interface, \CLASS=ZCL_X, by its name
+    IF lv_absolute CP '\CLASS-POOL=*\CLASS=*' AND lv_absolute NS '\TYPE=' AND lv_absolute NA '%'.
+      p_descr_ref = describe_by_name( kernel_internal_name=>rtti_to_internal( lv_absolute ) ).
+      RETURN.
+    ELSEIF ( lv_absolute CP '\CLASS=*' OR lv_absolute CP '\INTERFACE=*' ) AND lv_absolute NS '\TYPE=' AND lv_absolute NA '%'.
+      REPLACE FIRST OCCURRENCE OF REGEX '^\\(CLASS|INTERFACE)=' IN lv_absolute WITH ''.
+      p_descr_ref = describe_by_name( lv_absolute ).
+      RETURN.
+    ENDIF.
+
 * note, p_name might be internal name, so check and skip these,
     IF p_name CA '-' AND p_name NP 'CLAS-*' AND p_name NP 'PROG-*'.
       p_descr_ref = describe_by_dashes( p_name ).
@@ -231,6 +242,9 @@ CLASS cl_abap_typedescr IMPLEMENTATION.
         p_descr_ref->kind = kind_class.
         p_descr_ref->relative_name = to_upper( p_name ).
         IF p_name CP 'CLAS-*'.
+* the relative name of a local class is its own name, as describe_by_object_ref( ) gives it
+          FIND REGEX '-([^-]+)$' IN p_name SUBMATCHES p_descr_ref->relative_name.
+          p_descr_ref->relative_name = to_upper( p_descr_ref->relative_name ).
           p_descr_ref->absolute_name = kernel_internal_name=>internal_to_rtti( p_name ).
         ELSE.
           p_descr_ref->absolute_name = '\CLASS=' && to_upper( p_name ).
