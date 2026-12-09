@@ -1073,6 +1073,8 @@ CLASS ltcl_absolute_names DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SH
     METHODS type_of_class FOR TESTING RAISING cx_static_check.
     METHODS type_of_interface FOR TESTING RAISING cx_static_check.
     METHODS xsequence_type_kind FOR TESTING RAISING cx_static_check.
+    METHODS local_class_of_class_pool FOR TESTING RAISING cx_static_check.
+    METHODS global_class FOR TESTING RAISING cx_static_check.
 ENDCLASS.
 
 CLASS ltcl_absolute_names IMPLEMENTATION.
@@ -1106,6 +1108,39 @@ CLASS ltcl_absolute_names IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       act = cl_abap_typedescr=>typekind_xsequence
       exp = '!' ).
+  ENDMETHOD.
+
+  METHOD local_class_of_class_pool.
+    DATA lo_by_name TYPE REF TO cl_abap_typedescr.
+    DATA lo_by_ref  TYPE REF TO cl_abap_typedescr.
+    DATA lo_object  TYPE REF TO lcl_test.
+
+    lo_by_name = cl_abap_typedescr=>describe_by_name( '\CLASS-POOL=CL_ABAP_TYPEDESCR\CLASS=LCL_TEST' ).
+    CREATE OBJECT lo_object.
+    lo_by_ref = cl_abap_typedescr=>describe_by_object_ref( lo_object ).
+
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_by_name->kind
+      exp = cl_abap_typedescr=>kind_class ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_by_name->get_relative_name( )
+      exp = 'LCL_TEST' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_by_name->absolute_name
+      exp = lo_by_ref->absolute_name ).
+  ENDMETHOD.
+
+  METHOD global_class.
+    DATA lo_type TYPE REF TO cl_abap_typedescr.
+
+    lo_type = cl_abap_typedescr=>describe_by_name( '\CLASS=CL_ABAP_STRUCTDESCR' ).
+
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_type->kind
+      exp = cl_abap_typedescr=>kind_class ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_type->get_relative_name( )
+      exp = 'CL_ABAP_STRUCTDESCR' ).
   ENDMETHOD.
 
 ENDCLASS.
