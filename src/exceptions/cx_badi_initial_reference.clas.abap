@@ -1,0 +1,7 @@
+CLASS cx_badi_initial_reference DEFINITION PUBLIC INHERITING FROM cx_badi.
+  PUBLIC SECTION.
+ENDCLASS.
+
+CLASS cx_badi_initial_reference IMPLEMENTATION.
+
+ENDCLASS.

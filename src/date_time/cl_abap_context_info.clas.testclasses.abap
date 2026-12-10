@@ -4,9 +4,14 @@ CLASS ltcl_context_info DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHOR
     METHODS user_language_with_buser FOR TESTING RAISING cx_static_check.
     METHODS user_language_iso_format FOR TESTING RAISING cx_static_check.
     METHODS user_formatted_name FOR TESTING RAISING cx_static_check.
+    METHODS system_url FOR TESTING RAISING cx_static_check.
 ENDCLASS.
 
 CLASS ltcl_context_info IMPLEMENTATION.
+  METHOD system_url.
+    cl_abap_unit_assert=>assert_initial( act = cl_abap_context_info=>get_system_url( ) ).
+  ENDMETHOD.
+
   METHOD user_language_abap_format.
     DATA lv_language TYPE cl_abap_context_info=>ty_language_key.
 
