@@ -1,0 +1,7 @@
+CLASS cx_badi_not_single_use DEFINITION PUBLIC INHERITING FROM cx_badi.
+  PUBLIC SECTION.
+ENDCLASS.
+
+CLASS cx_badi_not_single_use IMPLEMENTATION.
+
+ENDCLASS.

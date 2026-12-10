@@ -6,6 +6,7 @@ CLASS cl_abap_context_info DEFINITION PUBLIC FINAL CREATE PUBLIC.
     TYPES ty_user_name TYPE c LENGTH 12.
     TYPES ty_language_key TYPE c LENGTH 1.
     TYPES ty_language_iso_code TYPE laiso.
+    TYPES ty_time_zone TYPE timezone.
 
     CLASS-METHODS get_system_date
       RETURNING
@@ -21,9 +22,25 @@ CLASS cl_abap_context_info DEFINITION PUBLIC FINAL CREATE PUBLIC.
 
     CLASS-METHODS get_user_time_zone
       IMPORTING
-        iv_buser           TYPE clike OPTIONAL
+        iv_buser           TYPE ty_user_name OPTIONAL
       RETURNING
-        VALUE(rv_timezone) TYPE timezone.
+        VALUE(rv_timezone) TYPE ty_time_zone
+      RAISING
+        cx_abap_context_info_error.
+
+    CLASS-METHODS get_system_url
+      RETURNING VALUE(rv_system_url) TYPE string
+      RAISING cx_abap_context_info_error.
+
+    CLASS-METHODS get_user_business_partner_id
+      IMPORTING iv_buser                      TYPE ty_user_name OPTIONAL
+      RETURNING VALUE(rv_business_partner_id) TYPE string
+      RAISING cx_abap_context_info_error.
+
+    CLASS-METHODS get_user_description
+      IMPORTING iv_buser                   TYPE ty_user_name OPTIONAL
+      RETURNING VALUE(rv_user_description) TYPE string
+      RAISING cx_abap_context_info_error.
 
     CLASS-METHODS get_user_technical_name
       RETURNING
@@ -56,6 +73,18 @@ CLASS cl_abap_context_info DEFINITION PUBLIC FINAL CREATE PUBLIC.
 ENDCLASS.
 
 CLASS cl_abap_context_info IMPLEMENTATION.
+  METHOD get_system_url.
+    CLEAR rv_system_url.
+  ENDMETHOD.
+
+  METHOD get_user_business_partner_id.
+    CLEAR rv_business_partner_id.
+  ENDMETHOD.
+
+  METHOD get_user_description.
+    rv_user_description = sy-uname.
+  ENDMETHOD.
+
   METHOD get_user_technical_name.
     rv_technical_name = sy-uname.
   ENDMETHOD.
