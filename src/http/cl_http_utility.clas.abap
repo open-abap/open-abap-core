@@ -474,6 +474,8 @@ CLASS cl_http_utility IMPLEMENTATION.
 * bytes one by one, an overlong or out of range sequence as one character
     CONSTANTS lc_replacement TYPE x LENGTH 3 VALUE 'EFBFBD'.
 
+    DATA lv_text   TYPE string.
+    DATA lv_unit   TYPE x LENGTH 2.
     DATA lv_fixed  TYPE xstring.
     DATA lv_seq    TYPE xstring.
     DATA lv_byte   TYPE x LENGTH 1.
@@ -538,10 +540,15 @@ CLASS cl_http_utility IMPLEMENTATION.
       lv_next = lv_pos + 1.
       lv_byte = bytes+lv_next(1).
       lv_second = lv_byte.
-      IF lv_need >= 5
+      IF lv_lead = 237 AND lv_second >= 160.
+* ED A0 80 to ED BF BF encode single UTF-16 code units. The UTF-8
+* converter rejects them, so decode the preceding bytes separately.
+        lv_unit = 55296 + ( lv_second - 160 ) * 64 + ( lv_value - 128 ).
+        lv_text = lv_text && cl_abap_codepage=>convert_from( lv_fixed ) && cl_abap_conv_in_ce=>uccp( lv_unit ).
+        CLEAR lv_fixed.
+      ELSEIF lv_need >= 5
           OR lv_lead = 192 OR lv_lead = 193
           OR ( lv_lead = 224 AND lv_second < 160 )
-          OR ( lv_lead = 237 AND lv_second >= 160 )
           OR ( lv_lead = 240 AND lv_second < 144 )
           OR ( lv_lead = 244 AND lv_second >= 144 )
           OR lv_lead >= 245.
@@ -553,7 +560,7 @@ CLASS cl_http_utility IMPLEMENTATION.
       lv_pos = lv_pos + lv_need.
     ENDWHILE.
 
-    decoded = cl_abap_codepage=>convert_from( lv_fixed ).
+    decoded = lv_text && cl_abap_codepage=>convert_from( lv_fixed ).
   ENDMETHOD.
 
   METHOD if_http_utility~escape_url.

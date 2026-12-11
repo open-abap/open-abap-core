@@ -319,6 +319,7 @@ CLASS ltcl_escaping DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FI
     METHODS escape_url_utf8 FOR TESTING RAISING cx_static_check.
     METHODS unescape_url_plus FOR TESTING RAISING cx_static_check.
     METHODS unescape_url_utf8 FOR TESTING RAISING cx_static_check.
+    METHODS unescape_url_surrogates FOR TESTING RAISING cx_static_check.
     METHODS unescape_url_invalid FOR TESTING RAISING cx_static_check.
     METHODS escape_html_ascii FOR TESTING RAISING cx_static_check.
     METHODS escape_html_keep_references FOR TESTING RAISING cx_static_check.
@@ -371,6 +372,25 @@ CLASS ltcl_escaping IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       act = cl_http_utility=>unescape_url( |a{ cl_abap_conv_in_ce=>uccp( '00E9' ) }b| )
       exp = `a#b` ).
+  ENDMETHOD.
+
+  METHOD unescape_url_surrogates.
+    DATA lv_result TYPE string.
+
+    lv_result = cl_http_utility=>unescape_url( `%ED%A0%80` ).
+    cl_abap_unit_assert=>assert_equals(
+      act = strlen( lv_result )
+      exp = 1 ).
+    cl_abap_unit_assert=>assert_equals(
+      act = cl_abap_conv_out_ce=>uccp( lv_result )
+      exp = 'D800' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = cl_http_utility=>unescape_url( `a%ED%BF%BFb` )
+      exp = |a{ cl_abap_conv_in_ce=>uccp( 'DFFF' ) }b| ).
+    cl_abap_unit_assert=>assert_equals(
+      act = cl_http_utility=>unescape_url( `%ED%A0%BD%ED%B8%80` )
+      exp = cl_http_utility=>unescape_url( `%F0%9F%98%80` ) ).
+    cl_abap_unit_assert=>assert_initial( cl_http_utility=>unescape_url( `a%ED%A0%80%E2%82` ) ).
   ENDMETHOD.
 
   METHOD unescape_url_invalid.
