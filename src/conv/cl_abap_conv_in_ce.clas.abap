@@ -53,7 +53,7 @@ CLASS cl_abap_conv_in_ce IMPLEMENTATION.
     CASE encoding.
       WHEN 'UTF-16'.
         conv->mv_js_encoding = 'utf-16le'.
-      WHEN 'UTF-8'.
+      WHEN 'UTF-8' OR '4110'.
         conv->mv_js_encoding = 'utf8'.
       WHEN '4103'.
         conv->mv_js_encoding = 'utf-16le'.

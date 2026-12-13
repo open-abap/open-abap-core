@@ -54,7 +54,7 @@ CLASS cl_abap_conv_out_ce IMPLEMENTATION.
   METHOD create.
     CREATE OBJECT conv.
     CASE encoding.
-      WHEN 'UTF-8' OR ''.
+      WHEN 'UTF-8' OR '4110' OR ''.
         conv->mv_js_encoding = 'utf8'.
       WHEN '4103' OR 'UTF-16LE'.
         conv->mv_js_encoding = 'utf16le'.
