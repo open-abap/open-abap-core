@@ -2,6 +2,7 @@ CLASS ltcl_conv_in DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FIN
 
   PRIVATE SECTION.
     METHODS convert FOR TESTING RAISING cx_static_check.
+    METHODS utf8_codepage FOR TESTING RAISING cx_static_check.
     METHODS unknown_in FOR TESTING RAISING cx_static_check.
     METHODS unknown_out FOR TESTING RAISING cx_static_check.
     METHODS iso_8859_1 FOR TESTING RAISING cx_static_check.
@@ -10,6 +11,26 @@ CLASS ltcl_conv_in DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FIN
 ENDCLASS.
 
 CLASS ltcl_conv_in IMPLEMENTATION.
+
+  METHOD utf8_codepage.
+    DATA lv_codepage TYPE string.
+    DATA lv_text     TYPE string.
+    DATA lv_bytes    TYPE xstring.
+
+    lv_codepage = cl_abap_codepage=>sap_codepage( 'UTF-8' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_codepage
+      exp = '4110' ).
+
+    lv_text = cl_abap_conv_codepage=>create_in( codepage = lv_codepage )->convert( 'E282AC' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_text
+      exp = cl_abap_codepage=>convert_from( 'E282AC' ) ).
+    lv_bytes = cl_abap_conv_codepage=>create_out( codepage = lv_codepage )->convert( lv_text ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_bytes
+      exp = 'E282AC' ).
+  ENDMETHOD.
 
   METHOD convert.
 

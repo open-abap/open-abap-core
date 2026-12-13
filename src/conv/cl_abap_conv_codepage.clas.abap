@@ -31,7 +31,7 @@ CLASS cl_abap_conv_codepage IMPLEMENTATION.
     ASSERT replacement_char IS INITIAL. " todo
     lv_codepage = to_upper( codepage ).
     CASE lv_codepage.
-      WHEN 'UTF-8' OR 'UTF-16' OR 'UTF-16LE' OR 'UTF-16BE' OR 'ISO-8859-1' OR '4103'.
+      WHEN 'UTF-8' OR 'UTF-16' OR 'UTF-16LE' OR 'UTF-16BE' OR 'ISO-8859-1' OR '4103' OR '4110'.
         CREATE OBJECT instance TYPE lcl_in EXPORTING codepage = lv_codepage.
       WHEN OTHERS.
         RAISE EXCEPTION TYPE cx_parameter_invalid_range.
@@ -43,7 +43,7 @@ CLASS cl_abap_conv_codepage IMPLEMENTATION.
     ASSERT replacement_char IS INITIAL. " todo
     lv_codepage = to_upper( codepage ).
     CASE lv_codepage.
-      WHEN 'UTF-8' OR 'UTF-16LE' OR 'ISO-8859-1' OR '4103'.
+      WHEN 'UTF-8' OR 'UTF-16LE' OR 'ISO-8859-1' OR '4103' OR '4110'.
         CREATE OBJECT instance TYPE lcl_out EXPORTING codepage = lv_codepage.
       WHEN OTHERS.
         RAISE EXCEPTION TYPE cx_parameter_invalid_range.

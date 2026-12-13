@@ -39,7 +39,13 @@ CLASS cl_abap_codepage IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD sap_codepage.
-    ASSERT encoding = 'UTF-16LE'.
-    codepage = '4103'.
+    CASE encoding.
+      WHEN 'UTF-8'.
+        codepage = '4110'.
+      WHEN 'UTF-16LE'.
+        codepage = '4103'.
+      WHEN OTHERS.
+        ASSERT 1 = 'not supported'.
+    ENDCASE.
   ENDMETHOD.
 ENDCLASS.
