@@ -112,6 +112,12 @@ CLASS cl_abap_conv_in_ce IMPLEMENTATION.
     encoding = mv_js_encoding.
     ignore_cerr = mv_ignore_cerr.
 
+    " TextDecoder treats ISO-8859-1 as Windows-1252, remapping bytes 80 through 9F.
+    IF encoding = 'iso-8859-1'.
+      WRITE '@KERNEL data.set(buf.toString("latin1"));'.
+      RETURN.
+    ENDIF.
+
     " Try TextDecoder first, if it runs in browser,
     WRITE '@KERNEL const decoder = TextDecoder || await import("util").TextDecoder;'.
 * https://stackoverflow.com/questions/62334608/textdecoder-prototype-ignorebom-not-working-as-expected
