@@ -19,6 +19,7 @@ TYPES abap_helpid            TYPE c LENGTH 62.
 TYPES abap_intfname          TYPE c LENGTH 30.
 TYPES abap_keydefkind        TYPE c LENGTH 1.
 TYPES abap_keyname           TYPE c LENGTH 255.
+TYPES abap_keycompname       TYPE abap_keyname.
 TYPES abap_methname          TYPE c LENGTH 61.
 TYPES abap_parmkind          TYPE c LENGTH 1.
 TYPES abap_parmname          TYPE c LENGTH 30.
@@ -52,16 +53,16 @@ TYPES: BEGIN OF abap_compdescr,
 TYPES abap_compdescr_tab TYPE STANDARD TABLE OF abap_compdescr WITH KEY name.
 
 TYPES: BEGIN OF abap_table_keycompdescr,
-         name TYPE string,
+         name TYPE abap_keycompname,
        END OF abap_table_keycompdescr.
 
 TYPES: BEGIN OF abap_table_keydescr,
          components  TYPE STANDARD TABLE OF abap_table_keycompdescr WITH DEFAULT KEY,
-         name        TYPE string,
+         name        TYPE abap_compname,
          is_primary  TYPE abap_bool,
-         access_kind TYPE string,
+         access_kind TYPE abap_tablekind,
          is_unique   TYPE abap_bool,
-         key_kind    TYPE string,
+         key_kind    TYPE abap_keydefkind,
        END OF abap_table_keydescr.
 
 TYPES abap_table_keydescr_tab TYPE STANDARD TABLE OF abap_table_keydescr WITH DEFAULT KEY.
