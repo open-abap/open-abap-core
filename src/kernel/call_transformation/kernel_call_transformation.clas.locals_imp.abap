@@ -224,8 +224,8 @@ CLASS lcl_heap IMPLEMENTATION.
         |</local.{ lv_name }>| &&
         |</prg:{ lv_name }>|.
     ELSE.
-      lv_data = lv_data &&
-        |<prg:{ lv_name } xmlns:prg="http://www.sap.com/abapxml/classes/class-pool/TODO" id="o{ lv_counter }"/>|.
+* an object of a class without IF_SERIALIZABLE_OBJECT ends the serialization
+      RAISE EXCEPTION TYPE cx_xslt_serialization_error.
     ENDIF.
 
     mv_data = mv_data && lv_data.
