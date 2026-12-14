@@ -174,7 +174,7 @@ CLASS cl_abap_tabledescr IMPLEMENTATION.
       descr->key_defkind = keydefkind_user.
 
       WRITE '@KERNEL for (const k of data.getOptions()?.primaryKey?.keyFields) {'.
-      WRITE '@KERNEL lv_str.set(k);'.
+      WRITE '@KERNEL lv_str.set(k.toUpperCase());'.
       ls_key-name = lv_str.
       APPEND ls_key TO descr->key.
       WRITE '@KERNEL }'.
