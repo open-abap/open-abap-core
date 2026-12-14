@@ -65,8 +65,14 @@ CLASS lcl_client IMPLEMENTATION.
     WRITE '@KERNEL   await this.mo_handler.get().if_apc_wsp_event_handler$on_message({i_message: msg});'.
     WRITE '@KERNEL });'.
     WRITE '@KERNEL this.client.on("end",   async () => {this.mo_handler.get().if_apc_wsp_event_handler$on_close({"i_reason": "connection closed"});});'.
-    WRITE '@KERNEL this.client.on("error", async (e) => {console.dir("IF_APC_WSP_CLIENT~CONNECT"); console.dir(e); this.mo_handler.get().if_apc_wsp_event_handler$on_error({"i_reason": e.toString()});});'.
-    WRITE '@KERNEL await new Promise(resolve => this.client.once("connect", resolve));'.
+    WRITE '@KERNEL await new Promise(resolve => {'.
+    WRITE '@KERNEL   this.client.once("connect", resolve);'.
+    " An initial error must finish CONNECT after ON_ERROR. Later errors still go to the handler.
+    WRITE '@KERNEL   this.client.on("error", e => {'.
+    WRITE '@KERNEL     const handled = this.mo_handler.get().if_apc_wsp_event_handler$on_error({i_reason: e.toString()});'.
+    WRITE '@KERNEL     resolve(handled);'.
+    WRITE '@KERNEL   });'.
+    WRITE '@KERNEL });'.
   ENDMETHOD.
 
   METHOD if_apc_wsp_client~close.

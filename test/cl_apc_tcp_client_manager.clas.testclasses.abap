@@ -90,12 +90,9 @@ CLASS ltcl_tcp IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD on_error.
-
-    DATA lo_handler         TYPE REF TO lcl_handler.
-    DATA li_client          TYPE REF TO if_apc_wsp_client.
-    DATA ls_frame           TYPE apc_tcp_frame.
-    DATA li_message_manager TYPE REF TO if_apc_wsp_message_manager.
-    DATA li_message         TYPE REF TO if_apc_wsp_message.
+    DATA lo_handler TYPE REF TO lcl_handler.
+    DATA li_client TYPE REF TO if_apc_wsp_client.
+    DATA ls_frame TYPE apc_tcp_frame.
 
     CREATE OBJECT lo_handler.
 
@@ -103,16 +100,24 @@ CLASS ltcl_tcp IMPLEMENTATION.
     ls_frame-fixed_length = 10.
 
     li_client = cl_apc_tcp_client_manager=>create(
-      i_host          = 'somethingerror.org'
+      i_host          = 'test.invalid'
       i_port          = '12345'
       i_frame         = ls_frame
       i_event_handler = lo_handler ).
 
-    " li_client->connect( ).
+    " Fail just this connection without depending on DNS or a remote server.
+    WRITE '@KERNEL const { mock } = await import("node:test");'.
+    WRITE '@KERNEL const { Socket } = await import("node:net");'.
+    WRITE '@KERNEL mock.method(Socket.prototype, "connect", function() {'.
+    WRITE '@KERNEL   queueMicrotask(() => this.destroy(new Error("connection failed")));'.
+    WRITE '@KERNEL   return this;'.
+    WRITE '@KERNEL }, {times: 1});'.
 
-    " cl_abap_unit_assert=>assert_equals(
-    "   act = lo_handler->error_reason
-    "   exp = 'todo' ).
+    li_client->connect( ).
+
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_handler->error_reason
+      exp = 'Error: connection failed' ).
 
   ENDMETHOD.
 

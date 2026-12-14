@@ -53,7 +53,7 @@ CLASS cl_abap_conv_in_ce IMPLEMENTATION.
     CASE encoding.
       WHEN 'UTF-16'.
         conv->mv_js_encoding = 'utf-16le'.
-      WHEN 'UTF-8'.
+      WHEN 'UTF-8' OR '4110'.
         conv->mv_js_encoding = 'utf8'.
       WHEN '4103'.
         conv->mv_js_encoding = 'utf-16le'.
@@ -111,6 +111,12 @@ CLASS cl_abap_conv_in_ce IMPLEMENTATION.
     " workaround # js private
     encoding = mv_js_encoding.
     ignore_cerr = mv_ignore_cerr.
+
+    " TextDecoder treats ISO-8859-1 as Windows-1252, remapping bytes 80 through 9F.
+    IF encoding = 'iso-8859-1'.
+      WRITE '@KERNEL data.set(buf.toString("latin1"));'.
+      RETURN.
+    ENDIF.
 
     " Try TextDecoder first, if it runs in browser,
     WRITE '@KERNEL const decoder = TextDecoder || await import("util").TextDecoder;'.

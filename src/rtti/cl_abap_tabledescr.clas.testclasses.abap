@@ -204,6 +204,7 @@ CLASS ltcl_keys DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS default_from_data FOR TESTING RAISING cx_static_check.
     METHODS from_create FOR TESTING RAISING cx_static_check.
     METHODS explicit_keys_kept FOR TESTING RAISING cx_static_check.
+    METHODS key_components_character FOR TESTING RAISING cx_static_check.
     METHODS handle_sorted_sorts FOR TESTING RAISING cx_static_check.
     METHODS handle_sorted_unique FOR TESTING RAISING cx_static_check.
     METHODS handle_default_keeps_order FOR TESTING RAISING cx_static_check.
@@ -337,6 +338,65 @@ CLASS ltcl_keys IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       act = lo_table->get_keys( )
       exp = lt_keys ).
+  ENDMETHOD.
+
+  METHOD key_components_character.
+    TYPES: BEGIN OF ty_row,
+             field TYPE i,
+             hiera TYPE i,
+           END OF ty_row.
+
+    DATA lv_fname TYPE c LENGTH 40.
+    DATA ls_row TYPE ty_row.
+    DATA lo_line TYPE REF TO cl_abap_datadescr.
+    DATA lo_table TYPE REF TO cl_abap_tabledescr.
+    DATA lo_rtti TYPE REF TO cl_abap_tabledescr.
+    DATA lr_data TYPE REF TO data.
+    DATA lt_keys TYPE abap_table_keydescr_tab.
+    DATA ls_key LIKE LINE OF lt_keys.
+    DATA ls_component LIKE LINE OF ls_key-components.
+
+    FIELD-SYMBOLS <lt_any> TYPE ANY TABLE.
+
+    lv_fname = 'FIELD'.
+    APPEND lv_fname TO ls_key-components.
+    APPEND 'HIERA' TO ls_key-components.
+    ls_key-is_primary = abap_true.
+    ls_key-access_kind = cl_abap_tabledescr=>tablekind_sorted.
+    ls_key-is_unique = abap_true.
+    ls_key-key_kind = cl_abap_tabledescr=>keydefkind_user.
+    APPEND ls_key TO lt_keys.
+
+    lo_line ?= cl_abap_structdescr=>describe_by_data( ls_row ).
+    lo_table = cl_abap_tabledescr=>get_with_keys(
+      p_line_type = lo_line
+      p_keys      = lt_keys ).
+    CREATE DATA lr_data TYPE HANDLE lo_table.
+    ASSIGN lr_data->* TO <lt_any>.
+
+    ls_row-field = 1.
+    ls_row-hiera = 1.
+    INSERT ls_row INTO TABLE <lt_any>.
+    cl_abap_unit_assert=>assert_subrc( ).
+    ls_row-field = 2.
+    ls_row-hiera = 2.
+    INSERT ls_row INTO TABLE <lt_any>.
+    cl_abap_unit_assert=>assert_subrc( ).
+
+    lo_rtti ?= cl_abap_typedescr=>describe_by_data( <lt_any> ).
+    lt_keys = lo_rtti->get_keys( ).
+    READ TABLE lt_keys INDEX 1 INTO ls_key.
+    cl_abap_unit_assert=>assert_subrc( ).
+    READ TABLE ls_key-components INDEX 1 INTO ls_component.
+    cl_abap_unit_assert=>assert_subrc( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_component-name
+      exp = 'FIELD' ).
+    READ TABLE ls_key-components INDEX 2 INTO ls_component.
+    cl_abap_unit_assert=>assert_subrc( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_component-name
+      exp = 'HIERA' ).
   ENDMETHOD.
 
   METHOD handle_sorted_sorts.
