@@ -68,6 +68,15 @@ ENDCLASS.
 CLASS lcl_from_intf IMPLEMENTATION.
 ENDCLASS.
 
+CLASS lcl_read_only DEFINITION.
+  PUBLIC SECTION.
+    DATA mv_ro TYPE string READ-ONLY.
+    DATA mv_rw TYPE string.
+    CLASS-DATA gv_ro TYPE i READ-ONLY.
+ENDCLASS.
+CLASS lcl_read_only IMPLEMENTATION.
+ENDCLASS.
+
 CLASS lcl_ref2 DEFINITION.
 ENDCLASS.
 CLASS lcl_ref2 IMPLEMENTATION.
@@ -186,6 +195,7 @@ CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS get_param_type_iref FOR TESTING RAISING cx_static_check.
     METHODS get_attr_type_iref FOR TESTING RAISING cx_static_check.
     METHODS namespaced FOR TESTING RAISING cx_static_check.
+    METHODS read_only FOR TESTING RAISING cx_static_check.
 
 ENDCLASS.
 
@@ -560,6 +570,33 @@ CLASS ltcl_test IMPLEMENTATION.
       act = lo_typedescr->get_relative_name( )
       exp = '/UI2/CL_JSON' ).
 
+  ENDMETHOD.
+
+  METHOD read_only.
+    DATA lo_ref  TYPE REF TO lcl_read_only.
+    DATA lo_obj  TYPE REF TO cl_abap_objectdescr.
+    DATA ls_attr TYPE abap_attrdescr.
+
+    CREATE OBJECT lo_ref.
+    lo_obj ?= cl_abap_typedescr=>describe_by_object_ref( lo_ref ).
+
+    READ TABLE lo_obj->attributes INTO ls_attr WITH KEY name = 'MV_RO'.
+    cl_abap_unit_assert=>assert_subrc( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_attr-is_read_only
+      exp = abap_true ).
+
+    READ TABLE lo_obj->attributes INTO ls_attr WITH KEY name = 'GV_RO'.
+    cl_abap_unit_assert=>assert_subrc( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_attr-is_read_only
+      exp = abap_true ).
+
+    READ TABLE lo_obj->attributes INTO ls_attr WITH KEY name = 'MV_RW'.
+    cl_abap_unit_assert=>assert_subrc( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_attr-is_read_only
+      exp = abap_false ).
   ENDMETHOD.
 
 ENDCLASS.
