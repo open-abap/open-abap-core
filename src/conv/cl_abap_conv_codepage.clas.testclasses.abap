@@ -6,6 +6,7 @@ CLASS ltcl_conv_in DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FIN
     METHODS unknown_in FOR TESTING RAISING cx_static_check.
     METHODS unknown_out FOR TESTING RAISING cx_static_check.
     METHODS iso_8859_1 FOR TESTING RAISING cx_static_check.
+    METHODS iso_8859_1_controls FOR TESTING RAISING cx_static_check.
     METHODS iso_8859_1_no_byte FOR TESTING RAISING cx_static_check.
 
 ENDCLASS.
@@ -80,6 +81,20 @@ CLASS ltcl_conv_in IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       act = cl_abap_conv_codepage=>create_in( codepage = `iso-8859-1` )->convert( lv_bytes )
       exp = lv_text ).
+  ENDMETHOD.
+
+  METHOD iso_8859_1_controls.
+    DATA lv_bytes TYPE xstring.
+    DATA lv_text TYPE string.
+
+    lv_bytes = '418085919FE9'.
+    lv_text = cl_abap_conv_codepage=>create_in( codepage = `ISO-8859-1` )->convert( lv_bytes ).
+    cl_abap_unit_assert=>assert_equals(
+      act = cl_abap_codepage=>convert_to( lv_text )
+      exp = '41C280C285C291C29FC3A9' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = cl_abap_conv_codepage=>create_out( codepage = `ISO-8859-1` )->convert( lv_text )
+      exp = lv_bytes ).
   ENDMETHOD.
 
   METHOD iso_8859_1_no_byte.
