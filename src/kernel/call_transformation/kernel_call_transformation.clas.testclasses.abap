@@ -1,6 +1,23 @@
 CLASS lcl_empty DEFINITION.
+  PUBLIC SECTION.
+    INTERFACES if_serializable_object.
 ENDCLASS.
 CLASS lcl_empty IMPLEMENTATION.
+ENDCLASS.
+
+CLASS lcl_not_serializable DEFINITION.
+  PUBLIC SECTION.
+    DATA foo TYPE i.
+ENDCLASS.
+CLASS lcl_not_serializable IMPLEMENTATION.
+ENDCLASS.
+
+CLASS lcl_holds_not_serializable DEFINITION.
+  PUBLIC SECTION.
+    INTERFACES if_serializable_object.
+    DATA ref TYPE REF TO lcl_not_serializable.
+ENDCLASS.
+CLASS lcl_holds_not_serializable IMPLEMENTATION.
 ENDCLASS.
 
 CLASS lcl_attribute DEFINITION.
@@ -167,6 +184,10 @@ CLASS ltcl_call_transformation DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATI
     METHODS ref_unnamed_table_raises FOR TESTING RAISING cx_static_check.
     METHODS ref_unnamed_struc_raises FOR TESTING RAISING cx_static_check.
     METHODS ref_unnamed_in_obj_raises FOR TESTING RAISING cx_static_check.
+    METHODS not_serializable_raises FOR TESTING RAISING cx_static_check.
+    METHODS not_serializable_in_struc FOR TESTING RAISING cx_static_check.
+    METHODS not_serializable_attribute FOR TESTING RAISING cx_static_check.
+    METHODS not_serializable_from_xml FOR TESTING RAISING cx_static_check.
     METHODS ref_unnamed_ignored FOR TESTING RAISING cx_static_check.
     METHODS ref_unnamed_in_obj_ignored FOR TESTING RAISING cx_static_check.
     METHODS ref_unnamed_elementary FOR TESTING RAISING cx_static_check.
@@ -1067,7 +1088,7 @@ CLASS ltcl_call_transformation IMPLEMENTATION.
       SOURCE XML lv_xml
       RESULT data = lo_empty.
 
-    cl_abap_unit_assert=>assert_initial( lo_empty ).
+    cl_abap_unit_assert=>assert_bound( lo_empty ).
 
   ENDMETHOD.
 
@@ -1717,6 +1738,85 @@ CLASS ltcl_call_transformation IMPLEMENTATION.
       CATCH cx_xslt_serialization_error.
         RETURN.
     ENDTRY.
+
+  ENDMETHOD.
+
+  METHOD not_serializable_raises.
+
+    DATA lo     TYPE REF TO lcl_not_serializable.
+    DATA lv_xml TYPE string.
+
+    CREATE OBJECT lo.
+
+    TRY.
+        CALL TRANSFORMATION id
+          SOURCE data = lo
+          RESULT XML lv_xml.
+        cl_abap_unit_assert=>fail( ).
+      CATCH cx_xslt_serialization_error.
+        RETURN.
+    ENDTRY.
+
+  ENDMETHOD.
+
+  METHOD not_serializable_in_struc.
+
+    DATA: BEGIN OF ls_state,
+            ref TYPE REF TO object,
+          END OF ls_state.
+    DATA lv_xml TYPE string.
+
+    CREATE OBJECT ls_state-ref TYPE lcl_not_serializable.
+
+    TRY.
+        CALL TRANSFORMATION id
+          SOURCE data = ls_state
+          RESULT XML lv_xml.
+        cl_abap_unit_assert=>fail( ).
+      CATCH cx_xslt_serialization_error.
+        RETURN.
+    ENDTRY.
+
+  ENDMETHOD.
+
+  METHOD not_serializable_attribute.
+
+    DATA lo     TYPE REF TO lcl_holds_not_serializable.
+    DATA lv_xml TYPE string.
+
+    CREATE OBJECT lo.
+    CREATE OBJECT lo->ref.
+
+    TRY.
+        CALL TRANSFORMATION id
+          SOURCE data = lo
+          RESULT XML lv_xml.
+        cl_abap_unit_assert=>fail( ).
+      CATCH cx_xslt_serialization_error.
+        RETURN.
+    ENDTRY.
+
+  ENDMETHOD.
+
+  METHOD not_serializable_from_xml.
+* an object element without internalName, as earlier versions wrote it, is read back as an initial reference
+
+    DATA lo     TYPE REF TO lcl_not_serializable.
+    DATA lv_xml TYPE string.
+
+    lv_xml = |<?xml version="1.0" encoding="utf-16"?>| &&
+      |<asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">| &&
+      |<asx:values><DATA href="#o1"/></asx:values>| &&
+      |<asx:heap xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:abap="http://www.sap.com/abapxml/types/built-in"| &&
+      | xmlns:cls="http://www.sap.com/abapxml/classes/global" xmlns:dic="http://www.sap.com/abapxml/types/dictionary">| &&
+      |<prg:LCL_NOT_SERIALIZABLE xmlns:prg="http://www.sap.com/abapxml/classes/class-pool/TODO" id="o1"/>| &&
+      |</asx:heap></asx:abap>|.
+
+    CALL TRANSFORMATION id
+      SOURCE XML lv_xml
+      RESULT data = lo.
+
+    cl_abap_unit_assert=>assert_initial( lo ).
 
   ENDMETHOD.
 
