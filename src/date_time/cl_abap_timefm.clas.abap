@@ -50,6 +50,9 @@ CLASS cl_abap_timefm IMPLEMENTATION.
 
   METHOD conv_time_int_to_ext.
     time_ext = |{ time_int TIME = ISO }|.
+    IF without_seconds = abap_true.
+      time_ext = time_ext(5).
+    ENDIF.
   ENDMETHOD.
 
   METHOD get_environment_timefm.
