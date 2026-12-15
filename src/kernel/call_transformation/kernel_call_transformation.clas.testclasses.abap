@@ -176,6 +176,20 @@ CLASS ltcl_call_transformation DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATI
     METHODS obj_referenced_twice FOR TESTING RAISING cx_static_check.
     METHODS data_ref_referenced_twice FOR TESTING RAISING cx_static_check.
     METHODS obj_twice_new_per_call FOR TESTING RAISING cx_static_check.
+    METHODS data_ref_in_structure FOR TESTING RAISING cx_static_check.
+    METHODS data_ref_in_table_line FOR TESTING RAISING cx_static_check.
+    METHODS data_ref_ddic_structure FOR TESTING RAISING cx_static_check.
+    METHODS data_ref_elementary FOR TESTING RAISING cx_static_check.
+    METHODS data_ref_global_class_type FOR TESTING RAISING cx_static_check.
+
+    TYPES: BEGIN OF ty_line,
+             name TYPE c LENGTH 30,
+           END OF ty_line.
+    TYPES ty_lines TYPE STANDARD TABLE OF ty_line WITH EMPTY KEY.
+    TYPES: BEGIN OF ty_root,
+             top TYPE REF TO data,
+           END OF ty_root.
+    TYPES ty_roots TYPE STANDARD TABLE OF ty_root WITH EMPTY KEY.
 ENDCLASS.
 
 CLASS ltcl_call_transformation IMPLEMENTATION.
@@ -1967,6 +1981,237 @@ CLASS ltcl_call_transformation IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       exp = 4
       act = lo_second->foo ).
+
+  ENDMETHOD.
+
+  METHOD data_ref_in_structure.
+* the referenced table comes back with its type, a table type of this class
+
+    DATA ls_root TYPE ty_root.
+    DATA ls_back TYPE ty_root.
+    DATA lt_line TYPE ty_lines.
+    DATA ls_line TYPE ty_line.
+    DATA lv_xml  TYPE string.
+
+    FIELD-SYMBOLS <lt_table> TYPE STANDARD TABLE.
+
+    ls_line-name = 'A'.
+    APPEND ls_line TO lt_line.
+    ls_line-name = 'B'.
+    APPEND ls_line TO lt_line.
+    CREATE DATA ls_root-top TYPE ty_lines.
+    ASSIGN ls_root-top->* TO <lt_table>.
+    <lt_table> = lt_line.
+
+    CALL TRANSFORMATION id
+      SOURCE root = ls_root
+      RESULT XML lv_xml.
+
+    cl_abap_unit_assert=>assert_char_cp(
+      act = lv_xml
+      exp = '*<prg:LTCL_CALL_TRANSFORMATION.TY_LINES id="d1" xmlns:prg="http://www.sap.com/abapxml/types/class-pool/KERNEL_CALL_TRANSFORMATION">*' ).
+
+    CALL TRANSFORMATION id
+      SOURCE XML lv_xml
+      RESULT root = ls_back.
+
+    ASSIGN ls_back-top->* TO <lt_table>.
+    cl_abap_unit_assert=>assert_subrc( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = <lt_table>
+      exp = lt_line ).
+
+  ENDMETHOD.
+
+  METHOD data_ref_in_table_line.
+* a dictionary table type, referenced from the lines of a table
+
+    DATA lt_roots TYPE ty_roots.
+    DATA lt_back  TYPE ty_roots.
+    DATA ls_root  TYPE ty_root.
+    DATA lv_xml   TYPE string.
+
+    FIELD-SYMBOLS <lt_table> TYPE string_table.
+    FIELD-SYMBOLS <lt_any>   TYPE STANDARD TABLE.
+
+    CREATE DATA ls_root-top TYPE string_table.
+    ASSIGN ls_root-top->* TO <lt_table>.
+    APPEND `hello` TO <lt_table>.
+    APPEND `world` TO <lt_table>.
+    APPEND ls_root TO lt_roots.
+
+    CALL TRANSFORMATION id
+      SOURCE data = lt_roots
+      RESULT XML lv_xml.
+
+    cl_abap_unit_assert=>assert_char_cp(
+      act = lv_xml
+      exp = '*<dic:STRING_TABLE id="d1">*' ).
+
+    CALL TRANSFORMATION id
+      SOURCE XML lv_xml
+      RESULT data = lt_back.
+
+    READ TABLE lt_back INDEX 1 INTO ls_root.
+    cl_abap_unit_assert=>assert_subrc( ).
+    ASSIGN ls_root-top->* TO <lt_any>.
+    cl_abap_unit_assert=>assert_subrc( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lines( <lt_any> )
+      exp = 2 ).
+    cl_abap_unit_assert=>assert_equals(
+      act = cl_abap_typedescr=>describe_by_data_ref( ls_root-top )->absolute_name
+      exp = '\TYPE=STRING_TABLE' ).
+
+  ENDMETHOD.
+
+  METHOD data_ref_ddic_structure.
+* a data reference at the top, to a dictionary structure
+
+    DATA lr_data TYPE REF TO data.
+    DATA lv_xml  TYPE string.
+
+    FIELD-SYMBOLS <ls_msg> TYPE symsg.
+
+    CREATE DATA lr_data TYPE symsg.
+    ASSIGN lr_data->* TO <ls_msg>.
+    <ls_msg>-msgid = 'ZZ'.
+    <ls_msg>-msgno = '001'.
+
+    CALL TRANSFORMATION id
+      SOURCE data = lr_data
+      RESULT XML lv_xml.
+
+    CLEAR lr_data.
+
+    CALL TRANSFORMATION id
+      SOURCE XML lv_xml
+      RESULT data = lr_data.
+
+    ASSIGN lr_data->* TO <ls_msg>.
+    cl_abap_unit_assert=>assert_subrc( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = <ls_msg>-msgid
+      exp = 'ZZ' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = <ls_msg>-msgno
+      exp = '001' ).
+
+  ENDMETHOD.
+
+  METHOD data_ref_elementary.
+* built-in types, named as in the table of asXML for elementary types
+
+    TYPES: BEGIN OF ty_refs,
+             int    TYPE REF TO data,
+             char   TYPE REF TO data,
+             packed TYPE REF TO data,
+             str    TYPE REF TO data,
+           END OF ty_refs.
+    TYPES ty_p TYPE p LENGTH 8 DECIMALS 2.
+    DATA ls_refs TYPE ty_refs.
+    DATA lv_xml  TYPE string.
+    DATA lo_type TYPE REF TO cl_abap_typedescr.
+
+    FIELD-SYMBOLS <lv_any> TYPE any.
+
+    CREATE DATA ls_refs-int TYPE i.
+    ASSIGN ls_refs-int->* TO <lv_any>.
+    <lv_any> = 42.
+    CREATE DATA ls_refs-char TYPE c LENGTH 10.
+    ASSIGN ls_refs-char->* TO <lv_any>.
+    <lv_any> = 'hello'.
+    CREATE DATA ls_refs-packed TYPE ty_p.
+    ASSIGN ls_refs-packed->* TO <lv_any>.
+    <lv_any> = '12.34'.
+    CREATE DATA ls_refs-str TYPE string.
+    ASSIGN ls_refs-str->* TO <lv_any>.
+    <lv_any> = `text`.
+
+    CALL TRANSFORMATION id
+      SOURCE data = ls_refs
+      RESULT XML lv_xml.
+
+    cl_abap_unit_assert=>assert_char_cp(
+      act = lv_xml
+      exp = '*<xsd:int id="d1">*<abap:string id="d2" maxLength="10">*<abap:decimal id="d3" totalDigits="15" fractionDigits="2">*<xsd:string id="d4">*' ).
+
+    CLEAR ls_refs.
+
+    CALL TRANSFORMATION id
+      SOURCE XML lv_xml
+      RESULT data = ls_refs.
+
+    lo_type = cl_abap_typedescr=>describe_by_data_ref( ls_refs-int ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_type->type_kind
+      exp = cl_abap_typedescr=>typekind_int ).
+    ASSIGN ls_refs-int->* TO <lv_any>.
+    cl_abap_unit_assert=>assert_equals(
+      act = <lv_any>
+      exp = 42 ).
+
+    lo_type = cl_abap_typedescr=>describe_by_data_ref( ls_refs-char ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_type->type_kind
+      exp = cl_abap_typedescr=>typekind_char ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_type->length
+      exp = 20 ).
+
+    lo_type = cl_abap_typedescr=>describe_by_data_ref( ls_refs-packed ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_type->type_kind
+      exp = cl_abap_typedescr=>typekind_packed ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_type->length
+      exp = 8 ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_type->decimals
+      exp = 2 ).
+    ASSIGN ls_refs-packed->* TO <lv_any>.
+    cl_abap_unit_assert=>assert_equals(
+      act = <lv_any>
+      exp = '12.34' ).
+
+    lo_type = cl_abap_typedescr=>describe_by_data_ref( ls_refs-str ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_type->type_kind
+      exp = cl_abap_typedescr=>typekind_string ).
+
+  ENDMETHOD.
+
+  METHOD data_ref_global_class_type.
+* a type of a global class
+
+    DATA lr_data TYPE REF TO data.
+    DATA lv_xml  TYPE string.
+
+    FIELD-SYMBOLS <ls_options> TYPE kernel_call_transformation=>ty_options.
+
+    CREATE DATA lr_data TYPE kernel_call_transformation=>ty_options.
+    ASSIGN lr_data->* TO <ls_options>.
+    <ls_options>-xml_header = `no`.
+
+    CALL TRANSFORMATION id
+      SOURCE data = lr_data
+      RESULT XML lv_xml.
+
+    cl_abap_unit_assert=>assert_char_cp(
+      act = lv_xml
+      exp = '*<prg:KERNEL_CALL_TRANSFORMATION.TY_OPTIONS id="d1" xmlns:prg="http://www.sap.com/abapxml/types/class-pool/KERNEL_CALL_TRANSFORMATION">*' ).
+
+    CLEAR lr_data.
+
+    CALL TRANSFORMATION id
+      SOURCE XML lv_xml
+      RESULT data = lr_data.
+
+    ASSIGN lr_data->* TO <ls_options>.
+    cl_abap_unit_assert=>assert_subrc( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = <ls_options>-xml_header
+      exp = `no` ).
 
   ENDMETHOD.
 
