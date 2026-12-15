@@ -3,6 +3,7 @@ CLASS ltcl_test_timefm DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT
     METHODS conv_time_ext_to_int_valid FOR TESTING RAISING cx_static_check.
     METHODS conv_time_ext_to_int_invalid FOR TESTING RAISING cx_static_check.
     METHODS conv_time_int_to_ext FOR TESTING RAISING cx_static_check.
+    METHODS without_seconds FOR TESTING RAISING cx_static_check.
 ENDCLASS.
 
 CLASS ltcl_test_timefm IMPLEMENTATION.
@@ -29,6 +30,22 @@ CLASS ltcl_test_timefm IMPLEMENTATION.
         cl_abap_unit_assert=>fail( ).
       CATCH cx_abap_timefm_invalid.
     ENDTRY.
+  ENDMETHOD.
+
+  METHOD without_seconds.
+    DATA time TYPE t.
+    DATA str TYPE string.
+
+    time = '080559'.
+    cl_abap_timefm=>conv_time_int_to_ext(
+      EXPORTING
+        time_int        = time
+        without_seconds = abap_true
+      IMPORTING
+        time_ext        = str ).
+    cl_abap_unit_assert=>assert_equals(
+      act = str
+      exp = '08:05' ).
   ENDMETHOD.
 
   METHOD conv_time_int_to_ext.
