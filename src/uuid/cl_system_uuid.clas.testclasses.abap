@@ -5,6 +5,7 @@ CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS create_uuid_x16 FOR TESTING RAISING cx_static_check.
     METHODS create_uuid_c32 FOR TESTING RAISING cx_static_check.
     METHODS create_uuid_c36 FOR TESTING RAISING cx_static_check.
+    METHODS create_uuid_c36_version_4 FOR TESTING RAISING cx_static_check.
     METHODS create_uuid_c32_dyn FOR TESTING RAISING cx_static_check.
     METHODS convert_c32 FOR TESTING RAISING cx_static_check.
     METHODS convert_c22 FOR TESTING RAISING cx_static_check.
@@ -213,6 +214,13 @@ CLASS ltcl_test IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       act = boolc( lv_uuid CO '0123456789ABCDEF' )
       exp = abap_true ).
+  ENDMETHOD.
+
+  METHOD create_uuid_c36_version_4.
+* RFC 4122 version 4: version nibble 4, variant bits 10
+    cl_abap_unit_assert=>assert_text_matches(
+      pattern = '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+      text    = cl_system_uuid=>if_system_uuid_rfc4122_static~create_uuid_c36_by_version( 4 ) ).
   ENDMETHOD.
 
 ENDCLASS.
