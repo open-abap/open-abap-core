@@ -176,6 +176,8 @@ CLASS ltcl_call_transformation DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATI
     METHODS obj_referenced_twice FOR TESTING RAISING cx_static_check.
     METHODS data_ref_referenced_twice FOR TESTING RAISING cx_static_check.
     METHODS obj_twice_new_per_call FOR TESTING RAISING cx_static_check.
+    METHODS obj_any_heap_key FOR TESTING RAISING cx_static_check.
+    METHODS data_ref_any_heap_key FOR TESTING RAISING cx_static_check.
 ENDCLASS.
 
 CLASS ltcl_call_transformation IMPLEMENTATION.
@@ -1967,6 +1969,76 @@ CLASS ltcl_call_transformation IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       exp = 4
       act = lo_second->foo ).
+
+  ENDMETHOD.
+
+  METHOD obj_any_heap_key.
+* the key of a heap element is set by the runtime on serialization, any key can
+* be used on deserialization - here one that does not start with o
+
+    DATA: BEGIN OF data,
+            ref1 TYPE REF TO lcl_attribute,
+            ref2 TYPE REF TO lcl_attribute,
+          END OF data.
+    DATA lv_xml TYPE string.
+
+    CREATE OBJECT data-ref1.
+    data-ref1->foo = 5.
+    data-ref2 = data-ref1.
+
+    CALL TRANSFORMATION id
+      SOURCE data = data
+      RESULT XML lv_xml.
+
+    REPLACE ALL OCCURRENCES OF `href="#o1"` IN lv_xml WITH `href="#key29"`.
+    REPLACE ALL OCCURRENCES OF ` id="o1"` IN lv_xml WITH ` id="key29"`.
+    cl_abap_unit_assert=>assert_char_cp(
+      act = lv_xml
+      exp = '* id="key29"*' ).
+
+    CLEAR data.
+
+    CALL TRANSFORMATION id
+      SOURCE XML lv_xml
+      RESULT data = data.
+
+    cl_abap_unit_assert=>assert_bound( data-ref1 ).
+    cl_abap_unit_assert=>assert_equals(
+      exp = 5
+      act = data-ref1->foo ).
+    cl_abap_unit_assert=>assert_true( boolc( data-ref1 = data-ref2 ) ).
+
+  ENDMETHOD.
+
+  METHOD data_ref_any_heap_key.
+* a data reference whose heap element has a key that starts with o
+
+    DATA lr_data TYPE REF TO i.
+    DATA lv_xml  TYPE string.
+
+    CREATE DATA lr_data.
+    lr_data->* = 42.
+
+    CALL TRANSFORMATION id
+      SOURCE dref = lr_data
+      RESULT XML lv_xml.
+
+    REPLACE ALL OCCURRENCES OF `href="#d1"` IN lv_xml WITH `href="#o7"`.
+    REPLACE ALL OCCURRENCES OF ` id="d1"` IN lv_xml WITH ` id="o7"`.
+    cl_abap_unit_assert=>assert_char_cp(
+      act = lv_xml
+      exp = '* id="o7"*' ).
+
+    CLEAR lr_data.
+
+    CALL TRANSFORMATION id
+      SOURCE XML lv_xml
+      RESULT dref = lr_data.
+
+    cl_abap_unit_assert=>assert_bound( lr_data ).
+    cl_abap_unit_assert=>assert_equals(
+      exp = 42
+      act = lr_data->* ).
 
   ENDMETHOD.
 

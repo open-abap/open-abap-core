@@ -107,6 +107,7 @@ CLASS kernel_ixml_xml_to_data IMPLEMENTATION.
     DATA ls_object   TYPE ty_object.
     DATA ls_data     TYPE ty_data.
     DATA lo_object   TYPE REF TO object.
+    DATA lv_is_oref  TYPE abap_bool.
 
     FIELD-SYMBOLS <any>   TYPE any.
     FIELD-SYMBOLS <field> TYPE any.
@@ -179,13 +180,17 @@ CLASS kernel_ixml_xml_to_data IMPLEMENTATION.
 
           li_heap = find_href_in_heap( lv_value ).
 
+* the key of a heap element is any name, object or data reference follows from
+* the type of the reference variable
+          lv_is_oref = boolc( lo_type->type_kind = cl_abap_typedescr=>typekind_oref ).
+
           li_iname = li_heap->get_attributes( )->get_named_item_ns( 'internalName' ).
-          IF li_iname IS INITIAL AND lv_value(2) = '#o'.
+          IF li_iname IS INITIAL AND lv_is_oref = abap_true.
 * then its a non serializable object, not to be instantiated
             RETURN.
           ENDIF.
 
-          IF lv_value(2) = '#o'.
+          IF lv_is_oref = abap_true.
             lv_value = li_iname->get_value( ).
             ASSERT lv_value IS NOT INITIAL.
 *          WRITE '@KERNEL console.dir(lv_value);'.
