@@ -255,6 +255,8 @@ CLASS kernel_ixml_xml_to_data IMPLEMENTATION.
         ENDIF.
       WHEN cl_abap_typedescr=>kind_table.
         ASSIGN iv_ref->* TO <tab>.
+* the node replaces the content of the table, also when it has no rows
+        CLEAR <tab>.
         li_iterator = ii_node->get_children( )->create_iterator( ).
         DO.
           li_child = li_iterator->get_next( ).
