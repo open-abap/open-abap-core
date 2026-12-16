@@ -28,16 +28,20 @@ CLASS cl_sec_sxml_writer IMPLEMENTATION.
         ASSERT 1 = 'todo'.
     ENDCASE.
 
-    WRITE '@KERNEL const crypto = await import("crypto");'.
-
-    WRITE '@KERNEL const js_key = Buffer.from(key.get(), "hex");'.
-    WRITE '@KERNEL const js_iv = Buffer.from(iv.get(), "hex");'.
-    WRITE '@KERNEL const js_input = Buffer.from(input.get(), "hex");'.
-
-    WRITE '@KERNEL const cipher = crypto.createDecipheriv(lv_algo.get(), js_key, js_iv);'.
-    WRITE '@KERNEL const encrypted = cipher.update(js_input);'.
-
-    WRITE '@KERNEL result.set(encrypted.toString("hex").toUpperCase());'.
+* Web Crypto (browsers, Node.js 19+), else the Node.js crypto module;
+* counter length 128: the whole counter block is incremented, as for the OpenSSL aes-*-ctr ciphers
+    WRITE '@KERNEL const toBytes = (hex) => Uint8Array.from(hex.match(/../g) || [], (h) => parseInt(h, 16));'.
+    WRITE '@KERNEL let decrypted;'.
+    WRITE '@KERNEL if (globalThis.crypto?.subtle) {'.
+    WRITE '@KERNEL   const js_key = await globalThis.crypto.subtle.importKey("raw", toBytes(key.get()), "AES-CTR", false, ["decrypt"]);'.
+    WRITE '@KERNEL   const params = {name: "AES-CTR", counter: toBytes(iv.get()), length: 128};'.
+    WRITE '@KERNEL   decrypted = new Uint8Array(await globalThis.crypto.subtle.decrypt(params, js_key, toBytes(input.get())));'.
+    WRITE '@KERNEL } else {'.
+    WRITE '@KERNEL   const crypto = await import("crypto");'.
+    WRITE '@KERNEL   const cipher = crypto.createDecipheriv(lv_algo.get(), Buffer.from(key.get(), "hex"), Buffer.from(iv.get(), "hex"));'.
+    WRITE '@KERNEL   decrypted = cipher.update(Buffer.from(input.get(), "hex"));'.
+    WRITE '@KERNEL }'.
+    WRITE '@KERNEL result.set(Array.from(decrypted, (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase());'.
   ENDMETHOD.
 
 ENDCLASS.

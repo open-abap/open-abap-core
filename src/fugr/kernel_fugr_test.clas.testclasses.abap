@@ -15,6 +15,7 @@ CLASS ltcl_fugr DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS cexit_alpha_input_str FOR TESTING RAISING cx_static_check.
     METHODS cexit_alpha_input_str_in FOR TESTING RAISING cx_static_check.
     METHODS generate_sec_random FOR TESTING RAISING cx_static_check.
+    METHODS generate_sec_random_large FOR TESTING RAISING cx_static_check.
     METHODS text_split1 FOR TESTING RAISING cx_static_check.
     METHODS text_split2 FOR TESTING RAISING cx_static_check.
     METHODS function_exists_yes FOR TESTING RAISING cx_static_check.
@@ -462,6 +463,29 @@ CLASS ltcl_fugr IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       exp = ''
       act = lv_lang ).
+
+  ENDMETHOD.
+
+* more than the 65536 bytes Web Crypto getRandomValues fills in one call
+  METHOD generate_sec_random_large.
+
+    DATA lv_xstring TYPE xstring.
+
+    CALL FUNCTION 'GENERATE_SEC_RANDOM'
+      EXPORTING
+        length         = 70000
+      IMPORTING
+        random         = lv_xstring
+      EXCEPTIONS
+        invalid_length = 1
+        no_memory      = 2
+        internal_error = 3
+        OTHERS         = 4.
+    ASSERT sy-subrc = 0.
+
+    cl_abap_unit_assert=>assert_equals(
+      act = xstrlen( lv_xstring )
+      exp = 70000 ).
 
   ENDMETHOD.
 

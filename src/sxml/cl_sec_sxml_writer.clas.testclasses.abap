@@ -3,6 +3,8 @@ CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
   PRIVATE SECTION.
     METHODS crypt_aes_ctr128 FOR TESTING RAISING cx_static_check.
     METHODS crypt_aes_ctr256 FOR TESTING RAISING cx_static_check.
+    METHODS crypt_aes_ctr128_nist FOR TESTING RAISING cx_static_check.
+    METHODS crypt_aes_ctr128_carry FOR TESTING RAISING cx_static_check.
 
 ENDCLASS.
 
@@ -51,6 +53,46 @@ CLASS ltcl_test IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       act = lv_hash
       exp = '130B0E50BC6E47E9888947C891C9FB9F' ).
+
+  ENDMETHOD.
+
+* NIST SP 800-38A, F.5.1 CTR-AES128 (in counter mode, encryption and decryption are the same operation)
+  METHOD crypt_aes_ctr128_nist.
+
+    DATA lv_result TYPE xstring.
+
+    cl_sec_sxml_writer=>crypt_aes_ctr(
+      EXPORTING
+        input     = '6BC1BEE22E409F96E93D7E117393172AAE2D8A571E03AC9C9EB76FAC45AF8E5130C81C46A35CE411E5FBC1191A0A52EFF69F2445DF4F9B17AD2B417BE66C3710'
+        key       = '2B7E151628AED2A6ABF7158809CF4F3C'
+        iv        = 'F0F1F2F3F4F5F6F7F8F9FAFBFCFDFEFF'
+        algorithm = cl_sec_sxml_writer=>co_aes128_algorithm
+      IMPORTING
+        result    = lv_result ).
+
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_result
+      exp = '874D6191B620E3261BEF6864990DB6CE9806F66B7970FDFF8617187BB9FFFDFF5AE4DF3EDBD5D35E5B4F09020DB03EAB1E031DDA2FBE03D1792170A0F3009CEE' ).
+
+  ENDMETHOD.
+
+* the counter carries from the low into the high 64 bits after the first block
+  METHOD crypt_aes_ctr128_carry.
+
+    DATA lv_result TYPE xstring.
+
+    cl_sec_sxml_writer=>crypt_aes_ctr(
+      EXPORTING
+        input     = '0000000000000000000000000000000000000000000000000000000000000000'
+        key       = '2B7E151628AED2A6ABF7158809CF4F3C'
+        iv        = '0000000000000000FFFFFFFFFFFFFFFF'
+        algorithm = cl_sec_sxml_writer=>co_aes128_algorithm
+      IMPORTING
+        result    = lv_result ).
+
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_result
+      exp = 'EF8737B783C4FA88E687EE9467073F6EDC0A3BC38609C26F6F2A63A39CF7EE93' ).
 
   ENDMETHOD.
 
