@@ -58,12 +58,20 @@ CLASS cl_system_uuid IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD random.
-    " browser and node
-    WRITE '@KERNEL if (cl_system_uuid.CRYPTO === undefined) cl_system_uuid.CRYPTO = await import("crypto");'.
-    WRITE '@KERNEL if (cl_system_uuid.CRYPTO.randomUUID) {'.
-    WRITE '@KERNEL   rv_str.set(cl_system_uuid.CRYPTO.randomUUID());'.
+* Web Crypto (browsers, Node.js 19+), else the Node.js crypto module;
+* randomUUID is only available in secure contexts, outside them a version 4 UUID is built from getRandomValues
+    WRITE '@KERNEL const webCrypto = globalThis.crypto;'.
+    WRITE '@KERNEL if (webCrypto?.randomUUID) {'.
+    WRITE '@KERNEL   rv_str.set(webCrypto.randomUUID());'.
+    WRITE '@KERNEL } else if (webCrypto?.getRandomValues) {'.
+    WRITE '@KERNEL   const b = webCrypto.getRandomValues(new Uint8Array(16));'.
+    WRITE '@KERNEL   b[6] = (b[6] & 0x0f) | 0x40;'.
+    WRITE '@KERNEL   b[8] = (b[8] & 0x3f) | 0x80;'.
+    WRITE '@KERNEL   const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");'.
+    WRITE '@KERNEL   rv_str.set(h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20));'.
     WRITE '@KERNEL } else {'.
-    WRITE '@KERNEL   rv_str = window.crypto.randomUUID();'.
+    WRITE '@KERNEL   const crypto = await import("crypto");'.
+    WRITE '@KERNEL   rv_str.set(crypto.randomUUID());'.
     WRITE '@KERNEL }'.
   ENDMETHOD.
 

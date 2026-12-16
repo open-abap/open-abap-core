@@ -19,6 +19,12 @@ CLASS cl_http_entity DEFINITION PUBLIC CREATE PUBLIC GLOBAL FRIENDS cl_http_clie
     DATA mv_data         TYPE xstring.
     DATA mt_headers      TYPE tihttpnvp.
     DATA mt_form_fields  TYPE tihttpnvp.
+    DATA mt_cookies      TYPE if_web_http_request=>cookies.
+    DATA mv_compression  TYPE i.
+
+    METHODS cookies
+      RETURNING
+        VALUE(rt_cookies) TYPE if_web_http_request=>cookies.
 ENDCLASS.
 
 CLASS cl_http_entity IMPLEMENTATION.
@@ -80,12 +86,35 @@ CLASS cl_http_entity IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD if_http_entity~get_cookie_field.
-* todo
+* the value of the cookie is a list of field=value pairs separated by "&",
+* with BASE64 = 1 the field values are base64 encoded
+    DATA lv_value TYPE string.
+    DATA lt_pairs TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
+    DATA lv_pair  TYPE string.
+    DATA lv_name  TYPE string.
+
+    if_http_entity~get_cookie(
+      EXPORTING
+        name  = cookie_name
+        path  = cookie_path
+      IMPORTING
+        value = lv_value ).
+    SPLIT lv_value AT '&' INTO TABLE lt_pairs.
+    LOOP AT lt_pairs INTO lv_pair.
+      SPLIT lv_pair AT '=' INTO lv_name field_value.
+      IF lv_name = field_name.
+        IF base64 = 1.
+          field_value = cl_http_utility=>decode_base64( field_value ).
+        ENDIF.
+        RETURN.
+      ENDIF.
+    ENDLOOP.
     CLEAR field_value.
   ENDMETHOD.
 
   METHOD if_http_entity~set_compression.
-* todo
+* the option is only kept, there is nothing in the runtime that compresses
+    mv_compression = options.
   ENDMETHOD.
 
   METHOD if_http_entity~append_cdata.
@@ -113,8 +142,41 @@ CLASS cl_http_entity IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD if_http_entity~get_cookies.
-* todo
-    CLEAR cookies.
+    DATA lt_cookies TYPE if_web_http_request=>cookies.
+    DATA ls_cookie  LIKE LINE OF lt_cookies.
+    DATA lr_row     TYPE REF TO data.
+    FIELD-SYMBOLS <lt_cookies> TYPE STANDARD TABLE.
+    FIELD-SYMBOLS <ls_row> TYPE any.
+
+    ASSIGN cookies TO <lt_cookies>.
+    CLEAR <lt_cookies>.
+    lt_cookies = cookies( ).
+    LOOP AT lt_cookies INTO ls_cookie.
+      CREATE DATA lr_row LIKE LINE OF <lt_cookies>.
+      ASSIGN lr_row->* TO <ls_row>.
+      MOVE-CORRESPONDING ls_cookie TO <ls_row>.
+      APPEND <ls_row> TO <lt_cookies>.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD cookies.
+* the cookies sent with a request, from the "Cookie" header, followed by
+* the cookies set with SET_COOKIE
+    DATA lt_pairs  TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
+    DATA lv_pair   TYPE string.
+    DATA ls_cookie LIKE LINE OF rt_cookies.
+
+    SPLIT if_http_entity~get_header_field( 'cookie' ) AT ';' INTO TABLE lt_pairs.
+    LOOP AT lt_pairs INTO lv_pair.
+      CLEAR ls_cookie.
+      SPLIT lv_pair AT '=' INTO ls_cookie-name ls_cookie-value.
+      CONDENSE ls_cookie-name.
+      IF ls_cookie-name IS INITIAL.
+        CONTINUE.
+      ENDIF.
+      APPEND ls_cookie TO rt_cookies.
+    ENDLOOP.
+    APPEND LINES OF mt_cookies TO rt_cookies.
   ENDMETHOD.
 
   METHOD if_http_entity~delete_form_field.
@@ -126,7 +188,21 @@ CLASS cl_http_entity IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD if_http_entity~get_cookie.
-    ASSERT 1 = 'todo'.
+    DATA lt_cookies TYPE if_web_http_request=>cookies.
+    DATA ls_cookie  LIKE LINE OF lt_cookies.
+
+    CLEAR: value, domain, expires, secure.
+    lt_cookies = cookies( ).
+    LOOP AT lt_cookies INTO ls_cookie WHERE name = name.
+      IF path IS NOT INITIAL AND ls_cookie-path <> path.
+        CONTINUE.
+      ENDIF.
+      value = ls_cookie-value.
+      domain = ls_cookie-domain.
+      expires = ls_cookie-expires.
+      secure = ls_cookie-secure.
+      RETURN.
+    ENDLOOP.
   ENDMETHOD.
 
   METHOD if_http_entity~get_data_length.
@@ -176,7 +252,16 @@ CLASS cl_http_entity IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD if_http_entity~set_cookie.
-    ASSERT 1 = 'todo'.
+    DATA ls_cookie LIKE LINE OF mt_cookies.
+
+    DELETE mt_cookies WHERE name = name AND path = path.
+    ls_cookie-name = name.
+    ls_cookie-path = path.
+    ls_cookie-value = value.
+    ls_cookie-domain = domain.
+    ls_cookie-expires = expires.
+    ls_cookie-secure = secure.
+    APPEND ls_cookie TO mt_cookies.
   ENDMETHOD.
 
   METHOD if_http_entity~get_version.
