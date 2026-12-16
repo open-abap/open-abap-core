@@ -114,6 +114,7 @@ CLASS cl_abap_message_digest DEFINITION PUBLIC FINAL CREATE PRIVATE.
     TYPES: BEGIN OF ty_algorithm,
              name   TYPE string,
              node   TYPE string,
+             web    TYPE string,
              length TYPE i,
            END OF ty_algorithm.
     TYPES ty_algorithms TYPE STANDARD TABLE OF ty_algorithm WITH KEY name.
@@ -146,6 +147,7 @@ CLASS cl_abap_message_digest DEFINITION PUBLIC FINAL CREATE PRIVATE.
     CLASS-METHODS hash
       IMPORTING
         iv_node        TYPE string
+        iv_web         TYPE string
         iv_data        TYPE xstring
       RETURNING
         VALUE(rv_hash) TYPE xstring.
@@ -168,7 +170,8 @@ CLASS cl_abap_message_digest IMPLEMENTATION.
   METHOD class_constructor.
     DATA ls_algorithm TYPE ty_algorithm.
 
-* Names as the kernel accepts them; the node column is the Node.js crypto name
+* Names as the kernel accepts them; the node column is the Node.js crypto name,
+* the web column the Web Crypto name, empty where Web Crypto does not have the algorithm
     ls_algorithm-name   = 'MD5'.
     ls_algorithm-node   = 'md5'.
     ls_algorithm-length = 16.
@@ -176,26 +179,31 @@ CLASS cl_abap_message_digest IMPLEMENTATION.
 
     ls_algorithm-name   = 'SHA1'.
     ls_algorithm-node   = 'sha1'.
+    ls_algorithm-web    = 'SHA-1'.
     ls_algorithm-length = 20.
     APPEND ls_algorithm TO gt_algorithms.
 
     ls_algorithm-name   = 'SHA224'.
     ls_algorithm-node   = 'sha224'.
+    ls_algorithm-web    = ''.
     ls_algorithm-length = 28.
     APPEND ls_algorithm TO gt_algorithms.
 
     ls_algorithm-name   = 'SHA256'.
     ls_algorithm-node   = 'sha256'.
+    ls_algorithm-web    = 'SHA-256'.
     ls_algorithm-length = 32.
     APPEND ls_algorithm TO gt_algorithms.
 
     ls_algorithm-name   = 'SHA384'.
     ls_algorithm-node   = 'sha384'.
+    ls_algorithm-web    = 'SHA-384'.
     ls_algorithm-length = 48.
     APPEND ls_algorithm TO gt_algorithms.
 
     ls_algorithm-name   = 'SHA512'.
     ls_algorithm-node   = 'sha512'.
+    ls_algorithm-web    = 'SHA-512'.
     ls_algorithm-length = 64.
     APPEND ls_algorithm TO gt_algorithms.
   ENDMETHOD.
@@ -235,9 +243,15 @@ CLASS cl_abap_message_digest IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD hash.
-* todo, this doesnt work in browser?
-    WRITE '@KERNEL const crypto = await import("crypto");'.
-    WRITE '@KERNEL rv_hash.set(crypto.createHash(iv_node.get()).update(iv_data.get(), "hex").digest("hex").toUpperCase());'.
+* Web Crypto (browsers, Node.js 19+) when it has the algorithm, else the Node.js crypto module
+    WRITE '@KERNEL if (iv_web.get() !== "" && globalThis.crypto?.subtle) {'.
+    WRITE '@KERNEL   const bytes = Uint8Array.from(iv_data.get().match(/../g) || [], (h) => parseInt(h, 16));'.
+    WRITE '@KERNEL   const digest = new Uint8Array(await globalThis.crypto.subtle.digest(iv_web.get(), bytes));'.
+    WRITE '@KERNEL   rv_hash.set(Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase());'.
+    WRITE '@KERNEL } else {'.
+    WRITE '@KERNEL   const crypto = await import("crypto");'.
+    WRITE '@KERNEL   rv_hash.set(crypto.createHash(iv_node.get()).update(iv_data.get(), "hex").digest("hex").toUpperCase());'.
+    WRITE '@KERNEL }'.
   ENDMETHOD.
 
   METHOD to_hex.
@@ -289,6 +303,7 @@ CLASS cl_abap_message_digest IMPLEMENTATION.
 
     mv_digest = hash(
       iv_node = ms_algorithm-node
+      iv_web  = ms_algorithm-web
       iv_data = mv_buffer ).
     CLEAR mv_buffer.
 
@@ -327,6 +342,7 @@ CLASS cl_abap_message_digest IMPLEMENTATION.
 
     ef_hashxstring = hash(
       iv_node = ls_algorithm-node
+      iv_web  = ls_algorithm-web
       iv_data = lv_data ).
     ef_hashstring    = to_hex( ef_hashxstring ).
     ef_hashb64string = base64( ef_hashxstring ).
