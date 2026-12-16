@@ -50,15 +50,25 @@ CLASS cl_abap_hmac IMPLEMENTATION.
     lv_algorithm = to_lower( if_algorithm ).
     REPLACE ALL OCCURRENCES OF '-' IN lv_algorithm WITH ''.
 
-* todo, this doesnt work in browser?
-    WRITE '@KERNEL const crypto = await import("crypto");'.
     IF if_key IS INITIAL.
-      WRITE '@KERNEL var shasum = crypto.createHash(lv_algorithm.get());'.
-      WRITE '@KERNEL shasum.update(if_data.get(), "hex");'.
-      WRITE '@KERNEL ef_hmacstring.set(shasum.digest("hex").toUpperCase());'.
+      cl_abap_message_digest=>calculate_hash_for_raw(
+        EXPORTING
+          if_algorithm  = if_algorithm
+          if_data       = if_data
+        IMPORTING
+          ef_hashstring = ef_hmacstring ).
     ELSE.
-      WRITE '@KERNEL let hmac = crypto.createHmac(lv_algorithm.get(), Buffer.from(if_key.get(), "hex")).update(if_data.get(), "hex").digest("hex").toUpperCase();'.
-      WRITE '@KERNEL ef_hmacstring.set(hmac);'.
+* Web Crypto (browsers, Node.js 19+) for the SHA family, else the Node.js crypto module
+      WRITE '@KERNEL const toBytes = (hex) => Uint8Array.from(hex.match(/../g) || [], (h) => parseInt(h, 16));'.
+      WRITE '@KERNEL const web = {sha1: "SHA-1", sha256: "SHA-256", sha384: "SHA-384", sha512: "SHA-512"}[lv_algorithm.get()];'.
+      WRITE '@KERNEL if (web !== undefined && globalThis.crypto?.subtle) {'.
+      WRITE '@KERNEL   const key = await globalThis.crypto.subtle.importKey("raw", toBytes(if_key.get()), {name: "HMAC", hash: web}, false, ["sign"]);'.
+      WRITE '@KERNEL   const mac = new Uint8Array(await globalThis.crypto.subtle.sign("HMAC", key, toBytes(if_data.get())));'.
+      WRITE '@KERNEL   ef_hmacstring.set(Array.from(mac, (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase());'.
+      WRITE '@KERNEL } else {'.
+      WRITE '@KERNEL   const crypto = await import("crypto");'.
+      WRITE '@KERNEL   ef_hmacstring.set(crypto.createHmac(lv_algorithm.get(), Buffer.from(if_key.get(), "hex")).update(if_data.get(), "hex").digest("hex").toUpperCase());'.
+      WRITE '@KERNEL }'.
     ENDIF.
 
     WRITE '@KERNEL ef_hmacb64string.set(Buffer.from(ef_hmacstring.get(), "hex").toString("base64"));'.

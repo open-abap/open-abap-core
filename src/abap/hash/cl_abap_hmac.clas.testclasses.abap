@@ -6,6 +6,9 @@ CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS hmac_md5 FOR TESTING RAISING cx_static_check.
     METHODS sha256 FOR TESTING RAISING cx_static_check.
     METHODS char FOR TESTING RAISING cx_static_check.
+    METHODS hmac_sha1_rfc2202 FOR TESTING RAISING cx_static_check.
+    METHODS hmac_sha256_rfc4231 FOR TESTING RAISING cx_static_check.
+    METHODS hmac_sha512_rfc4231 FOR TESTING RAISING cx_static_check.
 
 ENDCLASS.
 
@@ -116,6 +119,71 @@ CLASS ltcl_test IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       act = lv_hash
       exp = '2AAE6C35C94FCFB415DBE95F408B9CE91EE846ED' ).
+
+  ENDMETHOD.
+
+* test case 1 of RFC 2202 and RFC 4231: key 20 bytes 0x0B, data "Hi There"
+  METHOD hmac_sha1_rfc2202.
+
+    DATA lv_hash TYPE xstring.
+
+    cl_abap_hmac=>calculate_hmac_for_raw(
+      EXPORTING
+        if_algorithm   = 'SHA1'
+        if_key         = '0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B'
+        if_data        = '4869205468657265'
+      IMPORTING
+        ef_hmacxstring = lv_hash ).
+
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_hash
+      exp = 'B617318655057264E28BC0B6FB378C8EF146BE00' ).
+
+  ENDMETHOD.
+
+  METHOD hmac_sha256_rfc4231.
+
+    DATA lv_hash   TYPE xstring.
+    DATA lv_string TYPE string.
+    DATA lv_base   TYPE string.
+
+    cl_abap_hmac=>calculate_hmac_for_raw(
+      EXPORTING
+        if_algorithm     = 'SHA256'
+        if_key           = '0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B'
+        if_data          = '4869205468657265'
+      IMPORTING
+        ef_hmacxstring   = lv_hash
+        ef_hmacstring    = lv_string
+        ef_hmacb64string = lv_base ).
+
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_hash
+      exp = 'B0344C61D8DB38535CA8AFCEAF0BF12B881DC200C9833DA726E9376C2E32CFF7' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_string
+      exp = 'B0344C61D8DB38535CA8AFCEAF0BF12B881DC200C9833DA726E9376C2E32CFF7' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_base
+      exp = 'sDRMYdjbOFNcqK/OrwvxK4gdwgDJgz2nJuk3bC4yz/c=' ).
+
+  ENDMETHOD.
+
+  METHOD hmac_sha512_rfc4231.
+
+    DATA lv_hash TYPE xstring.
+
+    cl_abap_hmac=>calculate_hmac_for_raw(
+      EXPORTING
+        if_algorithm   = 'SHA512'
+        if_key         = '0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B'
+        if_data        = '4869205468657265'
+      IMPORTING
+        ef_hmacxstring = lv_hash ).
+
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_hash
+      exp = '87AA7CDEA5EF619D4FF0B4241A1D6CB02379F4E2CE4EC2787AD0B30545E17CDEDAA833B7D6B8A702038B274EAEA3F4E4BE9D914EEB61F1702E696C203A126854' ).
 
   ENDMETHOD.
 

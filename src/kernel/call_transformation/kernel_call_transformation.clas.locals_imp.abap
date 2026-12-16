@@ -41,6 +41,15 @@ CLASS lcl_heap DEFINITION.
         iv_ref              TYPE any
       RETURNING
         VALUE(rv_technical) TYPE abap_bool.
+
+* the element in the heap is named after the type of the referenced data object,
+* initial when that type cannot be named
+    METHODS heap_element
+      IMPORTING
+        iv_ref        TYPE any
+      EXPORTING
+        ev_tag        TYPE string
+        ev_attributes TYPE string.
 ENDCLASS.
 
 CLASS lcl_data_to_xml DEFINITION.
@@ -96,6 +105,88 @@ CLASS lcl_heap IMPLEMENTATION.
 
   ENDMETHOD.
 
+  METHOD heap_element.
+* see the ABAP keyword documentation, "asXML - Anonymous Data Objects": an elementary
+* type by its XML schema type, a dictionary type by its name, a type of a class as
+* <class>.<type> in the namespace of its class pool
+
+    DATA lv_ref      TYPE REF TO data.
+    DATA lo_type     TYPE REF TO cl_abap_typedescr.
+    DATA lo_elem     TYPE REF TO cl_abap_elemdescr.
+    DATA lv_absolute TYPE string.
+    DATA lv_class    TYPE string.
+    DATA lv_type     TYPE string.
+    DATA lv_pool     TYPE string.
+
+    FIELD-SYMBOLS <data> TYPE any.
+
+
+    CLEAR ev_tag.
+    CLEAR ev_attributes.
+
+    lv_ref = iv_ref.
+    ASSIGN lv_ref->* TO <data>.
+    lo_type = cl_abap_typedescr=>describe_by_data( <data> ).
+
+    CASE lo_type->kind.
+      WHEN cl_abap_typedescr=>kind_elem.
+        lo_elem ?= lo_type.
+        CASE lo_type->type_kind.
+          WHEN cl_abap_typedescr=>typekind_int.
+            ev_tag = 'xsd:int'.
+          WHEN cl_abap_typedescr=>typekind_int8.
+            ev_tag = 'xsd:long'.
+          WHEN cl_abap_typedescr=>typekind_float.
+            ev_tag = 'xsd:double'.
+          WHEN cl_abap_typedescr=>typekind_string.
+            ev_tag = 'xsd:string'.
+          WHEN cl_abap_typedescr=>typekind_xstring.
+            ev_tag = 'xsd:base64Binary'.
+          WHEN cl_abap_typedescr=>typekind_date.
+            ev_tag = 'abap:date'.
+          WHEN cl_abap_typedescr=>typekind_time.
+            ev_tag = 'abap:time'.
+          WHEN cl_abap_typedescr=>typekind_char.
+            ev_tag = 'abap:string'.
+            ev_attributes = | maxLength="{ lo_elem->output_length }"|.
+          WHEN cl_abap_typedescr=>typekind_num.
+            ev_tag = 'abap:digits'.
+            ev_attributes = | maxLength="{ lo_elem->output_length }"|.
+          WHEN cl_abap_typedescr=>typekind_hex.
+            ev_tag = 'abap:base64Binary'.
+            ev_attributes = | maxLength="{ lo_elem->length }"|.
+          WHEN cl_abap_typedescr=>typekind_packed.
+            ev_tag = 'abap:decimal'.
+            ev_attributes = | totalDigits="{ lo_elem->length * 2 - 1 }" fractionDigits="{ lo_elem->decimals }"|.
+        ENDCASE.
+      WHEN cl_abap_typedescr=>kind_struct OR cl_abap_typedescr=>kind_table.
+        IF lo_type->is_ddic_type( ) = abap_true AND lo_type->get_relative_name( ) NA '/'.
+          ev_tag = |dic:{ lo_type->get_relative_name( ) }|.
+        ELSE.
+          lv_absolute = lo_type->absolute_name.
+          IF lv_absolute CP '\CLASS=*\TYPE=*' AND lv_absolute NA '%/'.
+            REPLACE FIRST OCCURRENCE OF '\CLASS=' IN lv_absolute WITH ''.
+            SPLIT lv_absolute AT '\TYPE=' INTO lv_class lv_type.
+* a global class is its own class pool, the runtime knows a local class by the
+* class pool it is defined in, which is found by the class and the type
+            WRITE '@KERNEL const typeName = lv_type.get().toLowerCase();'.
+            WRITE '@KERNEL if (abap.Classes[lv_class.get()]?.[typeName] !== undefined) {'.
+            WRITE '@KERNEL   lv_pool.set(lv_class.get());'.
+            WRITE '@KERNEL } else {'.
+            WRITE '@KERNEL   const pools = Object.keys(abap.Classes).filter(k => k.startsWith("CLAS-")'.
+            WRITE '@KERNEL     && k.endsWith("-" + lv_class.get()) && abap.Classes[k]?.[typeName] !== undefined);'.
+            WRITE '@KERNEL   if (pools.length === 1) { lv_pool.set(pools[0].split("-")[1]); }'.
+            WRITE '@KERNEL }'.
+            IF lv_pool IS NOT INITIAL AND lv_pool NA '/'.
+              ev_tag = |prg:{ lv_class }.{ lv_type }|.
+              ev_attributes = | xmlns:prg="http://www.sap.com/abapxml/types/class-pool/{ lv_pool }"|.
+            ENDIF.
+          ENDIF.
+        ENDIF.
+    ENDCASE.
+
+  ENDMETHOD.
+
   METHOD serialize.
 * todo
     IF mv_counter = 0.
@@ -116,6 +207,8 @@ CLASS lcl_heap IMPLEMENTATION.
     DATA lv_counter     LIKE mv_counter.
     DATA lx_reference   TYPE REF TO cx_reference_not_serializable.
     DATA ls_data        TYPE ty_data.
+    DATA lv_tag         TYPE string.
+    DATA lv_attributes  TYPE string.
 
 
     ls_data-ref = iv_ref.
@@ -149,13 +242,24 @@ CLASS lcl_heap IMPLEMENTATION.
 
     REPLACE ALL OCCURRENCES OF '=>' IN lv_name WITH '.'.
 
+    heap_element(
+      EXPORTING
+        iv_ref        = iv_ref
+      IMPORTING
+        ev_tag        = lv_tag
+        ev_attributes = lv_attributes ).
+    IF lv_tag IS INITIAL.
+      lv_tag = |prg:{ lv_name }|.
+      lv_attributes = | xmlns:prg="http://www.sap.com/abapxml/classes/class-pool/TODO"|.
+    ENDIF.
+
     lv_data = lv_data &&
-      |<prg:{ lv_name } xmlns:prg="http://www.sap.com/abapxml/classes/class-pool/TODO" id="d{ lv_counter }">|.
+      |<{ lv_tag } id="d{ lv_counter }"{ lv_attributes }>|.
     lv_data = lv_data && lo_data_to_xml->run(
       iv_name = 'DATAREF'
       iv_ref  = iv_ref ).
     lv_data = lv_data &&
-      |</prg:{ lv_name }>|.
+      |</{ lv_tag }>|.
 
     mv_data = mv_data && lv_data.
     rv_id = |{ lv_counter }|.
@@ -224,8 +328,8 @@ CLASS lcl_heap IMPLEMENTATION.
         |</local.{ lv_name }>| &&
         |</prg:{ lv_name }>|.
     ELSE.
-      lv_data = lv_data &&
-        |<prg:{ lv_name } xmlns:prg="http://www.sap.com/abapxml/classes/class-pool/TODO" id="o{ lv_counter }"/>|.
+* an object of a class without IF_SERIALIZABLE_OBJECT ends the serialization
+      RAISE EXCEPTION TYPE cx_xslt_serialization_error.
     ENDIF.
 
     mv_data = mv_data && lv_data.
