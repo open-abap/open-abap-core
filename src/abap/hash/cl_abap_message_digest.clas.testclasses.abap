@@ -4,6 +4,9 @@ CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS raw_sha256 FOR TESTING RAISING cx_static_check.
     METHODS raw_sha256_all_exports FOR TESTING RAISING cx_static_check.
     METHODS raw_sha512 FOR TESTING RAISING cx_static_check.
+    METHODS raw_sha1_abc FOR TESTING RAISING cx_static_check.
+    METHODS raw_sha224_abc FOR TESTING RAISING cx_static_check.
+    METHODS raw_sha384_abc FOR TESTING RAISING cx_static_check.
     METHODS raw_md5_empty FOR TESTING RAISING cx_static_check.
     METHODS raw_dashed_name FOR TESTING RAISING cx_static_check.
     METHODS raw_length_prefix FOR TESTING RAISING cx_static_check.
@@ -265,6 +268,58 @@ CLASS ltcl_test IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       act = cl_abap_message_digest=>is_equal( if_digesta = '1122' if_digestb = '1123' )
       exp = abap_false ).
+
+  ENDMETHOD.
+
+* test vectors for "abc" from FIPS 180-2
+  METHOD raw_sha1_abc.
+
+    DATA lv_hash TYPE xstring.
+
+    cl_abap_message_digest=>calculate_hash_for_raw(
+      EXPORTING
+        if_algorithm   = 'SHA1'
+        if_data        = '616263'
+      IMPORTING
+        ef_hashxstring = lv_hash ).
+
+    cl_abap_unit_assert=>assert_equals(
+       act = lv_hash
+       exp = 'A9993E364706816ABA3E25717850C26C9CD0D89D' ).
+
+  ENDMETHOD.
+
+  METHOD raw_sha224_abc.
+
+    DATA lv_hash TYPE xstring.
+
+    cl_abap_message_digest=>calculate_hash_for_raw(
+      EXPORTING
+        if_algorithm   = 'SHA224'
+        if_data        = '616263'
+      IMPORTING
+        ef_hashxstring = lv_hash ).
+
+    cl_abap_unit_assert=>assert_equals(
+       act = lv_hash
+       exp = '23097D223405D8228642A477BDA255B32AADBCE4BDA0B3F7E36C9DA7' ).
+
+  ENDMETHOD.
+
+  METHOD raw_sha384_abc.
+
+    DATA lv_hash TYPE xstring.
+
+    cl_abap_message_digest=>calculate_hash_for_raw(
+      EXPORTING
+        if_algorithm   = 'SHA384'
+        if_data        = '616263'
+      IMPORTING
+        ef_hashxstring = lv_hash ).
+
+    cl_abap_unit_assert=>assert_equals(
+       act = lv_hash
+       exp = 'CB00753F45A35E8BB5A03D699AC65007272C32AB0EDED1631A8B605A43FF5BED8086072BA1E7CC2358BAECA134C825A7' ).
 
   ENDMETHOD.
 
