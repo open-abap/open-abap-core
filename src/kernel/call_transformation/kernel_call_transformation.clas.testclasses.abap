@@ -204,6 +204,10 @@ CLASS ltcl_call_transformation DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATI
     METHODS data_ref_global_class_type FOR TESTING RAISING cx_static_check.
     METHODS obj_any_heap_key FOR TESTING RAISING cx_static_check.
     METHODS data_ref_any_heap_key FOR TESTING RAISING cx_static_check.
+    METHODS empty_table_clears_strings FOR TESTING RAISING cx_static_check.
+    METHODS empty_table_clears_structs FOR TESTING RAISING cx_static_check.
+    METHODS self_closing_table_clears FOR TESTING RAISING cx_static_check.
+    METHODS table_rows_replace_target FOR TESTING RAISING cx_static_check.
 
     TYPES: BEGIN OF ty_line,
              name TYPE c LENGTH 30,
@@ -2384,6 +2388,103 @@ CLASS ltcl_call_transformation IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       exp = 42
       act = lr_data->* ).
+
+  ENDMETHOD.
+
+  METHOD empty_table_clears_strings.
+
+    DATA lt_empty TYPE string_table.
+    DATA lt_full  TYPE string_table.
+    DATA lv_xml   TYPE string.
+
+    CALL TRANSFORMATION id
+      SOURCE data = lt_empty
+      RESULT XML lv_xml.
+
+    INSERT `a` INTO TABLE lt_full.
+    INSERT `b` INTO TABLE lt_full.
+
+    CALL TRANSFORMATION id
+      SOURCE XML lv_xml
+      RESULT data = lt_full.
+
+    cl_abap_unit_assert=>assert_initial( lt_full ).
+
+  ENDMETHOD.
+
+  METHOD empty_table_clears_structs.
+
+    TYPES: BEGIN OF ty_row,
+             num TYPE i,
+             str TYPE string,
+           END OF ty_row.
+    DATA lt_empty TYPE STANDARD TABLE OF ty_row WITH DEFAULT KEY.
+    DATA lt_full  TYPE STANDARD TABLE OF ty_row WITH DEFAULT KEY.
+    DATA ls_row   TYPE ty_row.
+    DATA lv_xml   TYPE string.
+
+    CALL TRANSFORMATION id
+      SOURCE data = lt_empty
+      RESULT XML lv_xml.
+
+    ls_row-num = 1.
+    ls_row-str = `a`.
+    INSERT ls_row INTO TABLE lt_full.
+    ls_row-num = 2.
+    ls_row-str = `b`.
+    INSERT ls_row INTO TABLE lt_full.
+
+    CALL TRANSFORMATION id
+      SOURCE XML lv_xml
+      RESULT data = lt_full.
+
+    cl_abap_unit_assert=>assert_initial( lt_full ).
+
+  ENDMETHOD.
+
+  METHOD self_closing_table_clears.
+
+    DATA lt_full TYPE string_table.
+    DATA lv_xml  TYPE string.
+
+    lv_xml = |<?xml version="1.0" encoding="utf-16"?>| &&
+      |<asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">| &&
+      |<asx:values><DATA/></asx:values></asx:abap>|.
+
+    INSERT `a` INTO TABLE lt_full.
+
+    CALL TRANSFORMATION id
+      SOURCE XML lv_xml
+      RESULT data = lt_full.
+
+    cl_abap_unit_assert=>assert_initial( lt_full ).
+
+  ENDMETHOD.
+
+  METHOD table_rows_replace_target.
+
+    DATA lt_source TYPE string_table.
+    DATA lt_full   TYPE string_table.
+    DATA lv_xml    TYPE string.
+
+    INSERT `x` INTO TABLE lt_source.
+    INSERT `y` INTO TABLE lt_source.
+
+    CALL TRANSFORMATION id
+      SOURCE data = lt_source
+      RESULT XML lv_xml.
+
+    INSERT `a` INTO TABLE lt_full.
+    INSERT `b` INTO TABLE lt_full.
+    INSERT `c` INTO TABLE lt_full.
+
+    CALL TRANSFORMATION id
+      SOURCE XML lv_xml
+      RESULT data = lt_full.
+
+    cl_abap_unit_assert=>assert_equals(
+      exp = lt_source
+      act = lt_full ).
 
   ENDMETHOD.
 
