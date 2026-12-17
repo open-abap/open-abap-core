@@ -1,6 +1,7 @@
 CLASS ltcl_test_datfm DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
 
   PRIVATE SECTION.
+    METHODS default_date_format FOR TESTING RAISING cx_static_check.
     METHODS acc_convert_external_to_int FOR TESTING RAISING cx_static_check.
     METHODS acc_conv_ext_to_int_infinity FOR TESTING RAISING cx_static_check.
     METHODS acc_conv_ext_to_int_initial FOR TESTING RAISING cx_static_check.
@@ -27,6 +28,23 @@ CLASS ltcl_test_datfm DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT 
 ENDCLASS.
 
 CLASS ltcl_test_datfm IMPLEMENTATION.
+
+  METHOD default_date_format.
+    DATA date_internal_actual TYPE d.
+    DATA format_used_actual TYPE c.
+
+    cl_abap_datfm=>conv_date_ext_to_int(
+      EXPORTING
+        im_datext    = christmas_external
+      IMPORTING
+        ex_datint    = date_internal_actual
+        ex_datfmused = format_used_actual ).
+
+    cl_abap_unit_assert=>assert_equals( exp = christmas
+                                        act = date_internal_actual ).
+    cl_abap_unit_assert=>assert_equals( exp = cl_abap_datfm=>get_datfm( )
+                                        act = format_used_actual ).
+  ENDMETHOD.
 
   METHOD acc_convert_external_to_int.
     DATA date_internal_actual TYPE d.
