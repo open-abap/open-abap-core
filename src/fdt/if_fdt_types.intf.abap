@@ -3,6 +3,13 @@ INTERFACE if_fdt_types PUBLIC.
   TYPES id TYPE sysuuid_c32.
   TYPES object_type TYPE c LENGTH 2.
   TYPES ts_object_id TYPE SORTED TABLE OF id WITH UNIQUE KEY table_line.
+  TYPES activity TYPE fdt_activity.
+  TYPES sub_activity TYPE n LENGTH 2.
+
+  TYPES: BEGIN OF s_sub_activity,
+           sub_activity TYPE sub_activity,
+           id           TYPE id,
+         END OF s_sub_activity.
 
   TYPES: BEGIN OF s_message,
            id          TYPE id,
