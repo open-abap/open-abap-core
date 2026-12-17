@@ -3,6 +3,7 @@ CLASS cl_sec_sxml_writer DEFINITION PUBLIC.
     CONSTANTS co_aes128_algorithm TYPE string VALUE 'http://www.w3.org/2001/04/xmlenc#aes128-cbc' ##NO_TEXT.
     CONSTANTS co_aes192_algorithm TYPE string VALUE 'http://www.w3.org/2001/04/xmlenc#aes192-cbc' ##NO_TEXT.
     CONSTANTS co_aes256_algorithm TYPE string VALUE 'http://www.w3.org/2001/04/xmlenc#aes256-cbc' ##NO_TEXT.
+    CONSTANTS co_tdes_algorithm TYPE string VALUE 'http://www.w3.org/2001/04/xmlenc#tripledes-cbc' ##NO_TEXT.
 
     CLASS-METHODS crypt_aes_ctr
       IMPORTING
@@ -12,9 +13,31 @@ CLASS cl_sec_sxml_writer DEFINITION PUBLIC.
         algorithm TYPE string DEFAULT co_aes128_algorithm
       EXPORTING
         result    TYPE xstring.
+
+    CLASS-METHODS generate_key
+      IMPORTING
+        algorithm  TYPE string
+      RETURNING
+        VALUE(key) TYPE xstring.
+
+    CLASS-METHODS encrypt
+      IMPORTING
+        plaintext  TYPE xstring
+        key        TYPE xstring
+        algorithm  TYPE string DEFAULT co_tdes_algorithm
+      EXPORTING
+        ciphertext TYPE xstring.
 ENDCLASS.
 
 CLASS cl_sec_sxml_writer IMPLEMENTATION.
+
+  METHOD generate_key.
+    ASSERT 1 = 'todo'.
+  ENDMETHOD.
+
+  METHOD encrypt.
+    ASSERT 1 = 'todo'.
+  ENDMETHOD.
 
   METHOD crypt_aes_ctr.
     DATA lv_algo TYPE string.
