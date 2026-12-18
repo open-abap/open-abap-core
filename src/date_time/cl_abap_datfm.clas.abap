@@ -101,8 +101,16 @@ CLASS cl_abap_datfm IMPLEMENTATION.
     DATA regex_yyyymmdd_dot_seperated TYPE string VALUE '^\d\d\d\d[- \..](0[0-9]|1[012])[- \..](0[0-9]|[12][0-9]|3[01])$'.
     DATA regex_yyyymmdd_no_dot TYPE string VALUE '^(\d{4})(0[0-9]|1[012])(0[0-9]|[12][0-9]|3[01])$'.
 
-    IF im_datfmdes <> ddmmyyyy_dot_seperated
-        AND im_datfmdes <> yyyymmdd_dot_seperated.
+    DATA datfm TYPE ty_datfm.
+
+    IF im_datfmdes IS SUPPLIED.
+      datfm = im_datfmdes.
+    ELSE.
+      datfm = get_datfm( ).
+    ENDIF.
+
+    IF datfm <> ddmmyyyy_dot_seperated
+        AND datfm <> yyyymmdd_dot_seperated.
       RAISE EXCEPTION TYPE cx_abap_datfm.
     ENDIF.
 
