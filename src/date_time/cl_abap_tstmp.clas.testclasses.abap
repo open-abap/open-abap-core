@@ -526,20 +526,22 @@ CLASS ltcl_test IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD tstmp2utclong_long.
+    CONSTANTS lc_leap_day TYPE utclong VALUE '2024-02-29 23:59:59.1234567'.
+    CONSTANTS lc_year_end TYPE utclong VALUE '2024-12-31 23:59:59.9999999'.
     DATA lv_timestamp TYPE timestampl.
-    DATA lv_result TYPE string.
+    DATA lv_result TYPE utclong.
 
     lv_timestamp = '20240229235959.1234567'.
     lv_result = cl_abap_tstmp=>tstmp2utclong( timestamp = lv_timestamp ).
     cl_abap_unit_assert=>assert_equals(
-      act = lv_result
-      exp = '2024-02-29T23:59:59.1234567' ).
+      act = utclong_diff( high = lv_result low = lc_leap_day )
+      exp = 0 ).
 
     lv_timestamp = '20241231235959.9999999'.
     lv_result = cl_abap_tstmp=>tstmp2utclong( timestamp = lv_timestamp ).
     cl_abap_unit_assert=>assert_equals(
-      act = lv_result
-      exp = '2024-12-31T23:59:59.9999999' ).
+      act = utclong_diff( high = lv_result low = lc_year_end )
+      exp = 0 ).
   ENDMETHOD.
 
   METHOD tstmp2utclong.
