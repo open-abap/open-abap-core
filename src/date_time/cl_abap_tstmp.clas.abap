@@ -358,12 +358,13 @@ CLASS cl_abap_tstmp IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD tstmp2utclong.
-    WRITE '@KERNEL const str = String(timestamp.get());'.
+* Keep the packed fraction out of JavaScript Number and Date.
+    WRITE '@KERNEL const [str, fraction] = timestamp.toFixed(7).split(".");'.
     WRITE '@KERNEL if (str.length < 14) throw new Error("CX_SY_CONVERSION_NO_DATE_TIME");'.
     WRITE '@KERNEL const iso = str.slice(0,4) + "-" + str.slice(4,6) + "-" + str.slice(6,8) + "T" +'.
     WRITE '@KERNEL              str.slice(8,10) + ":" + str.slice(10,12) + ":" + str.slice(12,14) + "Z";'.
     WRITE '@KERNEL const d = new Date(iso);'.
-    WRITE '@KERNEL utclong.value = d.toISOString().replace(/\.\d{3}Z$/, ".0000000");'.
+    WRITE '@KERNEL utclong.value = d.toISOString().slice(0, 19) + "." + fraction;'.
   ENDMETHOD.
 
   METHOD get_system_timezone.

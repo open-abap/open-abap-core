@@ -29,6 +29,7 @@ CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS make_valid_time_gap_before FOR TESTING RAISING cx_static_check.
     METHODS make_valid_time_before_est FOR TESTING RAISING cx_static_check.
     METHODS tstmp2utclong FOR TESTING RAISING cx_static_check.
+    METHODS tstmp2utclong_long FOR TESTING RAISING cx_static_check.
     METHODS utclong2tstmp_short FOR TESTING RAISING cx_static_check.
     METHODS get_system_timezone FOR TESTING RAISING cx_static_check.
     METHODS syntax1 FOR TESTING RAISING cx_static_check.
@@ -522,6 +523,25 @@ CLASS ltcl_test IMPLEMENTATION.
                                         exp = '20250309' ).
     cl_abap_unit_assert=>assert_equals( act = lv_time
                                         exp = '015959' ).
+  ENDMETHOD.
+
+  METHOD tstmp2utclong_long.
+    CONSTANTS lc_leap_day TYPE utclong VALUE '2024-02-29 23:59:59.1234567'.
+    CONSTANTS lc_year_end TYPE utclong VALUE '2024-12-31 23:59:59.9999999'.
+    DATA lv_timestamp TYPE timestampl.
+    DATA lv_result TYPE utclong.
+
+    lv_timestamp = '20240229235959.1234567'.
+    lv_result = cl_abap_tstmp=>tstmp2utclong( timestamp = lv_timestamp ).
+    cl_abap_unit_assert=>assert_equals(
+      act = utclong_diff( high = lv_result low = lc_leap_day )
+      exp = 0 ).
+
+    lv_timestamp = '20241231235959.9999999'.
+    lv_result = cl_abap_tstmp=>tstmp2utclong( timestamp = lv_timestamp ).
+    cl_abap_unit_assert=>assert_equals(
+      act = utclong_diff( high = lv_result low = lc_year_end )
+      exp = 0 ).
   ENDMETHOD.
 
   METHOD tstmp2utclong.
