@@ -196,28 +196,28 @@ CLASS ltcl_test IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD move.
+    DATA lv_from  TYPE timestampl.
+    DATA lv_long  TYPE timestampl.
+    DATA lv_short TYPE timestamp.
 
-    DATA lv_timestamp TYPE timestampl.
-    DATA rv_result TYPE timestamp.
-    DATA lv_str1 TYPE string.
-    DATA lv_str2 TYPE string.
-
-    GET TIME STAMP FIELD lv_timestamp.
+    lv_from = '20240229235959.5000000'.
+    cl_abap_tstmp=>move(
+      EXPORTING
+        tstmp_src = lv_from
+      IMPORTING
+        tstmp_tgt = lv_long ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_long
+      exp = lv_from ).
 
     cl_abap_tstmp=>move(
       EXPORTING
-        tstmp_src = lv_timestamp
+        tstmp_src = lv_from
       IMPORTING
-        tstmp_tgt = rv_result ).
-
-    lv_str1 = |{ lv_timestamp }|.
-    lv_str2 = |{ rv_result }|.
-
-    " todo, commented, rounding errors?
-    " cl_abap_unit_assert=>assert_equals(
-    "   act = lv_str1(13)
-    "   exp = lv_str2(13) ).
-
+        tstmp_tgt = lv_short ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_short
+      exp = '20240301000000' ).
   ENDMETHOD.
 
   METHOD systemtstmp_syst2utc.
@@ -318,10 +318,15 @@ CLASS ltcl_test IMPLEMENTATION.
     lv_long = '19700101000059.9'.
     lv_short = cl_abap_tstmp=>move_to_short( lv_long ).
 
-    " todo,
-    " cl_abap_unit_assert=>assert_equals(
-    "   act = lv_short
-    "   exp = '19700101000100' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_short
+      exp = '19700101000100' ).
+
+    lv_long = '19700101000059.4999999'.
+    lv_short = cl_abap_tstmp=>move_to_short( lv_long ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_short
+      exp = '19700101000059' ).
   ENDMETHOD.
 
   METHOD move_to_short_trunc.

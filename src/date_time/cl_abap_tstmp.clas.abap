@@ -198,9 +198,17 @@ CLASS cl_abap_tstmp IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD move.
-* todo, this is most likely wrong, but will also work in some cases
-* todo, input is generic packed? which is unknown to abaplint
+    DATA lv_decimals TYPE i.
+    DATA lv_whole    TYPE timestamp.
+
     tstmp_tgt = tstmp_src.
+    DESCRIBE FIELD tstmp_tgt DECIMALS lv_decimals.
+    IF lv_decimals = 0 AND tstmp_tgt MOD 100 = 60.
+* Packed rounding carried into the next minute. Advance from the last valid second.
+      lv_whole = tstmp_tgt - 1.
+      tstmp_tgt = add( tstmp = lv_whole
+                       secs  = 1 ).
+    ENDIF.
   ENDMETHOD.
 
   METHOD systemtstmp_syst2utc.
