@@ -1,4 +1,5 @@
-CLASS cl_abap_elemdescr DEFINITION PUBLIC INHERITING FROM cl_abap_datadescr.
+CLASS cl_abap_elemdescr DEFINITION PUBLIC INHERITING FROM cl_abap_datadescr
+  GLOBAL FRIENDS cl_abap_typedescr.
   PUBLIC SECTION.
     TYPES:
       BEGIN OF fixvalue,
