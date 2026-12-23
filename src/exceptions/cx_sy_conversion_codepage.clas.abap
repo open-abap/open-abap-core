@@ -1,4 +1,4 @@
-CLASS cx_sy_conversion_codepage DEFINITION PUBLIC INHERITING FROM cx_dynamic_check.
+CLASS cx_sy_conversion_codepage DEFINITION PUBLIC INHERITING FROM cx_sy_conversion_error.
   PUBLIC SECTION.
     DATA source_extract TYPE xstring.
 ENDCLASS.
