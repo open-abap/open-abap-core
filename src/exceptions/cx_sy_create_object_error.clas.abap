@@ -1,4 +1,4 @@
-CLASS cx_sy_create_object_error DEFINITION PUBLIC INHERITING FROM cx_dynamic_check.
+CLASS cx_sy_create_object_error DEFINITION PUBLIC INHERITING FROM cx_sy_create_error.
   PUBLIC SECTION.
     METHODS constructor
       IMPORTING

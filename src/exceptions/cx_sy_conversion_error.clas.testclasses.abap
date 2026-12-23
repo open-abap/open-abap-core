@@ -1,6 +1,7 @@
 CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
 
   PRIVATE SECTION.
+    METHODS conversion_codepage FOR TESTING RAISING cx_root.
     METHODS conversion_codepage_ex FOR TESTING RAISING cx_root.
     METHODS conversion_exact_not_sup FOR TESTING RAISING cx_root.
     METHODS conversion_inexact_fltp FOR TESTING RAISING cx_root.
@@ -14,6 +15,16 @@ CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
 ENDCLASS.
 
 CLASS ltcl_test IMPLEMENTATION.
+
+  METHOD conversion_codepage.
+
+    TRY.
+        RAISE EXCEPTION TYPE cx_sy_conversion_codepage.
+      CATCH cx_sy_conversion_error.
+        RETURN.
+    ENDTRY.
+
+  ENDMETHOD.
 
   METHOD conversion_codepage_ex.
 
