@@ -24,6 +24,7 @@ CONSTANTS icon_agent_uptodate TYPE c LENGTH 4 VALUE 'TODO'.
 CONSTANTS icon_batch TYPE c LENGTH 4 VALUE 'TODO'.
 CONSTANTS icon_binary_document TYPE c LENGTH 4 VALUE 'TODO'.
 CONSTANTS icon_bom TYPE c LENGTH 4 VALUE 'TODO'.
+CONSTANTS icon_bom_item TYPE c LENGTH 4 VALUE 'TODO'.
 CONSTANTS icon_budget_transfer TYPE c LENGTH 4 VALUE 'TODO'.
 CONSTANTS icon_budget_update TYPE c LENGTH 4 VALUE 'TODO'.
 CONSTANTS icon_bw_apd_column_to_row TYPE c LENGTH 4 VALUE 'TODO'.
