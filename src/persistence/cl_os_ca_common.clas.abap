@@ -1,5 +1,6 @@
 CLASS cl_os_ca_common DEFINITION PUBLIC.
   PUBLIC SECTION.
+    INTERFACES if_os_ca_instance.
     INTERFACES if_os_ca_persistency.
     INTERFACES if_os_ca_service.
     INTERFACES if_os_factory.
@@ -128,6 +129,30 @@ CLASS cl_os_ca_common DEFINITION PUBLIC.
 ENDCLASS.
 
 CLASS cl_os_ca_common IMPLEMENTATION.
+
+  METHOD if_os_ca_instance~get_changed.
+    RETURN.
+  ENDMETHOD.
+
+  METHOD if_os_ca_instance~get_created.
+    RETURN.
+  ENDMETHOD.
+
+  METHOD if_os_ca_instance~get_deleted.
+    RETURN.
+  ENDMETHOD.
+
+  METHOD if_os_ca_instance~get_loaded.
+    RETURN.
+  ENDMETHOD.
+
+  METHOD if_os_ca_instance~get_not_loaded.
+    RETURN.
+  ENDMETHOD.
+
+  METHOD if_os_ca_instance~get_transient.
+    RETURN.
+  ENDMETHOD.
 
   METHOD save_special_object_info.
     RETURN.

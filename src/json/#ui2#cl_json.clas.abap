@@ -174,9 +174,12 @@ CLASS /ui2/cl_json IMPLEMENTATION.
     DATA ref            TYPE REF TO data.
     DATA ls_attribute   TYPE LINE OF abap_attrdescr_tab.
     DATA lv_index       TYPE i.
+    DATA lv_date        TYPE d.
+    DATA lv_time        TYPE t.
 
     FIELD-SYMBOLS <ls_component> LIKE LINE OF lt_components.
     FIELD-SYMBOLS <any> TYPE any.
+    FIELD-SYMBOLS <packed> TYPE p.
     FIELD-SYMBOLS <tab> TYPE ANY TABLE.
 
     ASSERT name IS INITIAL. " todo
@@ -224,21 +227,25 @@ CLASS /ui2/cl_json IMPLEMENTATION.
             IF mv_ts_as_iso8601 = abap_true
                 AND ( lo_type->absolute_name = `\TYPE=TIMESTAMP`
                 OR lo_type->absolute_name = `\TYPE=TIMESTAMPL` ).
+              " the format options are not possible for a generic operand of TYPE data
+              ASSIGN data TO <packed>.
               IF data IS INITIAL.
                 r_json = |""|.
               ELSEIF lo_type->absolute_name = `\TYPE=TIMESTAMP`.
-                r_json = |"{ data TIMESTAMP = ISO }.0000000Z"|.
+                r_json = |"{ <packed> TIMESTAMP = ISO }.0000000Z"|.
               ELSE.
-                r_json = |"{ data TIMESTAMP = ISO }Z"|.
+                r_json = |"{ <packed> TIMESTAMP = ISO }Z"|.
                 REPLACE ',' IN r_json WITH '.'.
               ENDIF.
             ELSE.
               r_json = |{ data }|.
             ENDIF.
           WHEN cl_abap_typedescr=>typekind_date.
-            r_json = |"{ data DATE = ISO }"|.
+            lv_date = data.
+            r_json = |"{ lv_date DATE = ISO }"|.
           WHEN cl_abap_typedescr=>typekind_time.
-            r_json = |"{ data TIME = ISO }"|.
+            lv_time = data.
+            r_json = |"{ lv_time TIME = ISO }"|.
           WHEN OTHERS.
             r_json = data.
         ENDCASE.
