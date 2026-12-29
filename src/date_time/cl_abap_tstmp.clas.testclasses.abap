@@ -29,6 +29,7 @@ CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS make_valid_time_gap_before FOR TESTING RAISING cx_static_check.
     METHODS make_valid_time_before_est FOR TESTING RAISING cx_static_check.
     METHODS tstmp2utclong FOR TESTING RAISING cx_static_check.
+    METHODS tstmp2utclong_long FOR TESTING RAISING cx_static_check.
     METHODS utclong2tstmp_short FOR TESTING RAISING cx_static_check.
     METHODS get_system_timezone FOR TESTING RAISING cx_static_check.
     METHODS syntax1 FOR TESTING RAISING cx_static_check.
@@ -195,28 +196,28 @@ CLASS ltcl_test IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD move.
+    DATA lv_from  TYPE timestampl.
+    DATA lv_long  TYPE timestampl.
+    DATA lv_short TYPE timestamp.
 
-    DATA lv_timestamp TYPE timestampl.
-    DATA rv_result TYPE timestamp.
-    DATA lv_str1 TYPE string.
-    DATA lv_str2 TYPE string.
-
-    GET TIME STAMP FIELD lv_timestamp.
+    lv_from = '20240229235959.5000000'.
+    cl_abap_tstmp=>move(
+      EXPORTING
+        tstmp_src = lv_from
+      IMPORTING
+        tstmp_tgt = lv_long ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_long
+      exp = lv_from ).
 
     cl_abap_tstmp=>move(
       EXPORTING
-        tstmp_src = lv_timestamp
+        tstmp_src = lv_from
       IMPORTING
-        tstmp_tgt = rv_result ).
-
-    lv_str1 = |{ lv_timestamp }|.
-    lv_str2 = |{ rv_result }|.
-
-    " todo, commented, rounding errors?
-    " cl_abap_unit_assert=>assert_equals(
-    "   act = lv_str1(13)
-    "   exp = lv_str2(13) ).
-
+        tstmp_tgt = lv_short ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_short
+      exp = '20240301000000' ).
   ENDMETHOD.
 
   METHOD systemtstmp_syst2utc.
@@ -317,10 +318,15 @@ CLASS ltcl_test IMPLEMENTATION.
     lv_long = '19700101000059.9'.
     lv_short = cl_abap_tstmp=>move_to_short( lv_long ).
 
-    " todo,
-    " cl_abap_unit_assert=>assert_equals(
-    "   act = lv_short
-    "   exp = '19700101000100' ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_short
+      exp = '19700101000100' ).
+
+    lv_long = '19700101000059.4999999'.
+    lv_short = cl_abap_tstmp=>move_to_short( lv_long ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_short
+      exp = '19700101000059' ).
   ENDMETHOD.
 
   METHOD move_to_short_trunc.
@@ -522,6 +528,25 @@ CLASS ltcl_test IMPLEMENTATION.
                                         exp = '20250309' ).
     cl_abap_unit_assert=>assert_equals( act = lv_time
                                         exp = '015959' ).
+  ENDMETHOD.
+
+  METHOD tstmp2utclong_long.
+    CONSTANTS lc_leap_day TYPE utclong VALUE '2024-02-29 23:59:59.1234567'.
+    CONSTANTS lc_year_end TYPE utclong VALUE '2024-12-31 23:59:59.9999999'.
+    DATA lv_timestamp TYPE timestampl.
+    DATA lv_result TYPE utclong.
+
+    lv_timestamp = '20240229235959.1234567'.
+    lv_result = cl_abap_tstmp=>tstmp2utclong( timestamp = lv_timestamp ).
+    cl_abap_unit_assert=>assert_equals(
+      act = utclong_diff( high = lv_result low = lc_leap_day )
+      exp = 0 ).
+
+    lv_timestamp = '20241231235959.9999999'.
+    lv_result = cl_abap_tstmp=>tstmp2utclong( timestamp = lv_timestamp ).
+    cl_abap_unit_assert=>assert_equals(
+      act = utclong_diff( high = lv_result low = lc_year_end )
+      exp = 0 ).
   ENDMETHOD.
 
   METHOD tstmp2utclong.

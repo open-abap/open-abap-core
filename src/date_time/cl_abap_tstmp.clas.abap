@@ -198,9 +198,17 @@ CLASS cl_abap_tstmp IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD move.
-* todo, this is most likely wrong, but will also work in some cases
-* todo, input is generic packed? which is unknown to abaplint
+    DATA lv_decimals TYPE i.
+    DATA lv_whole    TYPE timestamp.
+
     tstmp_tgt = tstmp_src.
+    DESCRIBE FIELD tstmp_tgt DECIMALS lv_decimals.
+    IF lv_decimals = 0 AND tstmp_tgt MOD 100 = 60.
+* Packed rounding carried into the next minute. Advance from the last valid second.
+      lv_whole = tstmp_tgt - 1.
+      tstmp_tgt = add( tstmp = lv_whole
+                       secs  = 1 ).
+    ENDIF.
   ENDMETHOD.
 
   METHOD systemtstmp_syst2utc.
@@ -358,12 +366,13 @@ CLASS cl_abap_tstmp IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD tstmp2utclong.
-    WRITE '@KERNEL const str = String(timestamp.get());'.
+* Keep the packed fraction out of JavaScript Number and Date.
+    WRITE '@KERNEL const [str, fraction] = timestamp.toFixed(7).split(".");'.
     WRITE '@KERNEL if (str.length < 14) throw new Error("CX_SY_CONVERSION_NO_DATE_TIME");'.
     WRITE '@KERNEL const iso = str.slice(0,4) + "-" + str.slice(4,6) + "-" + str.slice(6,8) + "T" +'.
     WRITE '@KERNEL              str.slice(8,10) + ":" + str.slice(10,12) + ":" + str.slice(12,14) + "Z";'.
     WRITE '@KERNEL const d = new Date(iso);'.
-    WRITE '@KERNEL utclong.value = d.toISOString().replace(/\.\d{3}Z$/, ".0000000");'.
+    WRITE '@KERNEL utclong.value = d.toISOString().slice(0, 19) + "." + fraction;'.
   ENDMETHOD.
 
   METHOD get_system_timezone.

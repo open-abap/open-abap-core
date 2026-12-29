@@ -5,6 +5,9 @@ CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS crypt_aes_ctr256 FOR TESTING RAISING cx_static_check.
     METHODS crypt_aes_ctr128_nist FOR TESTING RAISING cx_static_check.
     METHODS crypt_aes_ctr128_carry FOR TESTING RAISING cx_static_check.
+    METHODS cbc_aes128_round_trip FOR TESTING RAISING cx_static_check.
+    METHODS cbc_aes256_round_trip FOR TESTING RAISING cx_static_check.
+    METHODS cbc_decrypt_nist_xmlenc_pad FOR TESTING RAISING cx_static_check.
 
 ENDCLASS.
 
@@ -93,6 +96,102 @@ CLASS ltcl_test IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       act = lv_result
       exp = 'EF8737B783C4FA88E687EE9467073F6EDC0A3BC38609C26F6F2A63A39CF7EE93' ).
+
+  ENDMETHOD.
+
+  METHOD cbc_aes128_round_trip.
+* the IV in front, one block of padding for 16 bytes, another IV for each call
+    DATA lv_key    TYPE xstring VALUE '000102030405060708090A0B0C0D0E0F'.
+    DATA lv_plain  TYPE xstring VALUE '00112233445566778899AABBCCDDEEFF'.
+    DATA lv_cipher TYPE xstring.
+    DATA lv_other  TYPE xstring.
+    DATA lv_back   TYPE xstring.
+
+    cl_sec_sxml_writer=>encrypt(
+      EXPORTING
+        plaintext  = lv_plain
+        key        = lv_key
+        algorithm  = cl_sec_sxml_writer=>co_aes128_algorithm
+      IMPORTING
+        ciphertext = lv_cipher ).
+    cl_abap_unit_assert=>assert_equals(
+      act = xstrlen( lv_cipher )
+      exp = 48 ).
+
+    cl_sec_sxml_writer=>decrypt(
+      EXPORTING
+        ciphertext = lv_cipher
+        key        = lv_key
+        algorithm  = cl_sec_sxml_writer=>co_aes128_algorithm
+      IMPORTING
+        plaintext  = lv_back ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_back
+      exp = lv_plain ).
+
+    cl_sec_sxml_writer=>encrypt(
+      EXPORTING
+        plaintext  = lv_plain
+        key        = lv_key
+        algorithm  = cl_sec_sxml_writer=>co_aes128_algorithm
+      IMPORTING
+        ciphertext = lv_other ).
+    cl_abap_unit_assert=>assert_differs(
+      act = lv_other
+      exp = lv_cipher ).
+
+  ENDMETHOD.
+
+  METHOD cbc_aes256_round_trip.
+    DATA lv_key    TYPE xstring VALUE '000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F'.
+    DATA lv_plain  TYPE xstring VALUE '74686520717569636B2062726F776E20666F78'.
+    DATA lv_cipher TYPE xstring.
+    DATA lv_back   TYPE xstring.
+
+    cl_sec_sxml_writer=>encrypt(
+      EXPORTING
+        plaintext  = lv_plain
+        key        = lv_key
+        algorithm  = cl_sec_sxml_writer=>co_aes256_algorithm
+      IMPORTING
+        ciphertext = lv_cipher ).
+    cl_abap_unit_assert=>assert_equals(
+      act = xstrlen( lv_cipher )
+      exp = 48 ).
+
+    cl_sec_sxml_writer=>decrypt(
+      EXPORTING
+        ciphertext = lv_cipher
+        key        = lv_key
+        algorithm  = cl_sec_sxml_writer=>co_aes256_algorithm
+      IMPORTING
+        plaintext  = lv_back ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_back
+      exp = lv_plain ).
+
+  ENDMETHOD.
+
+* NIST SP 800-38A, F.2.1 CBC-AES128 (first block), followed by a pad block of
+* random bytes whose last byte is the pad length - XML Encryption padding,
+* which PKCS#7 would refuse
+  METHOD cbc_decrypt_nist_xmlenc_pad.
+    DATA lv_key    TYPE xstring VALUE '2B7E151628AED2A6ABF7158809CF4F3C'.
+    DATA lv_cipher TYPE xstring.
+    DATA lv_back   TYPE xstring.
+
+    lv_cipher = '000102030405060708090A0B0C0D0E0F7649ABAC8119B246CEE98E9B12E9197D07E0EC69BDE363ADD669B1EEDF20704E'.
+
+    cl_sec_sxml_writer=>decrypt(
+      EXPORTING
+        ciphertext = lv_cipher
+        key        = lv_key
+        algorithm  = cl_sec_sxml_writer=>co_aes128_algorithm
+      IMPORTING
+        plaintext  = lv_back ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_back
+      exp = '6BC1BEE22E409F96E93D7E117393172A' ).
 
   ENDMETHOD.
 
