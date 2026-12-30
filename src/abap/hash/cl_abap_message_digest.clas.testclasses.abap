@@ -18,6 +18,22 @@ CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS instance_digest_length FOR TESTING RAISING cx_static_check.
     METHODS instance_reset FOR TESTING RAISING cx_static_check.
     METHODS is_equal FOR TESTING RAISING cx_static_check.
+    METHODS raw_empty FOR TESTING RAISING cx_static_check.
+    METHODS raw_one_byte FOR TESTING RAISING cx_static_check.
+    METHODS raw_all_bytes FOR TESTING RAISING cx_static_check.
+    METHODS raw_one_megabyte FOR TESTING RAISING cx_static_check.
+
+    METHODS all_bytes
+      RETURNING
+        VALUE(rv_data) TYPE xstring.
+
+    METHODS assert_hashes
+      IMPORTING
+        iv_data   TYPE xstring
+        iv_sha1   TYPE xstring
+        iv_sha256 TYPE xstring
+      RAISING
+        cx_static_check.
 
 ENDCLASS.
 
@@ -320,6 +336,92 @@ CLASS ltcl_test IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
        act = lv_hash
        exp = 'CB00753F45A35E8BB5A03D699AC65007272C32AB0EDED1631A8B605A43FF5BED8086072BA1E7CC2358BAECA134C825A7' ).
+
+  ENDMETHOD.
+
+  METHOD all_bytes.
+
+    DATA lv_byte TYPE x LENGTH 1.
+
+    DO 256 TIMES.
+      lv_byte = sy-index - 1.
+      CONCATENATE rv_data lv_byte INTO rv_data IN BYTE MODE.
+    ENDDO.
+
+  ENDMETHOD.
+
+  METHOD assert_hashes.
+
+    DATA lv_hash TYPE xstring.
+
+    cl_abap_message_digest=>calculate_hash_for_raw(
+      EXPORTING
+        if_algorithm   = 'SHA1'
+        if_data        = iv_data
+      IMPORTING
+        ef_hashxstring = lv_hash ).
+
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_hash
+      exp = iv_sha1 ).
+
+    cl_abap_message_digest=>calculate_hash_for_raw(
+      EXPORTING
+        if_algorithm   = 'SHA256'
+        if_data        = iv_data
+      IMPORTING
+        ef_hashxstring = lv_hash ).
+
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_hash
+      exp = iv_sha256 ).
+
+  ENDMETHOD.
+
+* the expected values of the methods below are from sha1sum and sha256sum
+  METHOD raw_empty.
+
+    DATA lv_empty TYPE xstring.
+
+    assert_hashes(
+      iv_data   = lv_empty
+      iv_sha1   = 'DA39A3EE5E6B4B0D3255BFEF95601890AFD80709'
+      iv_sha256 = 'E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855' ).
+
+  ENDMETHOD.
+
+  METHOD raw_one_byte.
+
+    assert_hashes(
+      iv_data   = 'FF'
+      iv_sha1   = '85E53271E14006F0265921D02D4D736CDC580B0B'
+      iv_sha256 = 'A8100AE6AA1940D0B663BB31CD466142EBBDBD5187131B92D93818987832EB89' ).
+
+  ENDMETHOD.
+
+  METHOD raw_all_bytes.
+
+    assert_hashes(
+      iv_data   = all_bytes( )
+      iv_sha1   = '4916D6BDB7F78E6803698CAB32D1586EA457DFC8'
+      iv_sha256 = '40AFF2E9D2D8922E47AFD4648E6967497158785FBD1DA870E7110266BF944880' ).
+
+  ENDMETHOD.
+
+  METHOD raw_one_megabyte.
+
+    DATA lv_data TYPE xstring.
+
+* 256 bytes, doubled 12 times = 1048576 bytes
+    lv_data = all_bytes( ).
+    DO 12 TIMES.
+      CONCATENATE lv_data lv_data INTO lv_data IN BYTE MODE.
+    ENDDO.
+
+    assert_hashes(
+      iv_data   = lv_data
+      iv_sha1   = 'ECFC8E86FDD83811F9CC9BF500993B63069923BE'
+      iv_sha256 = 'FBBAB289F7F94B25736C58BE46A994C441FD02552CC6022352E3D86D2FAB7C83' ).
 
   ENDMETHOD.
 

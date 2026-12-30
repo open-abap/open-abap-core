@@ -245,7 +245,7 @@ CLASS cl_abap_message_digest IMPLEMENTATION.
   METHOD hash.
 * Web Crypto (browsers, Node.js 19+) when it has the algorithm, else the Node.js crypto module
     WRITE '@KERNEL if (iv_web.get() !== "" && globalThis.crypto?.subtle) {'.
-    WRITE '@KERNEL   const bytes = Uint8Array.from(iv_data.get().match(/../g) || [], (h) => parseInt(h, 16));'.
+    WRITE '@KERNEL   const bytes = Buffer.from(iv_data.get(), "hex");'.
     WRITE '@KERNEL   const digest = new Uint8Array(await globalThis.crypto.subtle.digest(iv_web.get(), bytes));'.
     WRITE '@KERNEL   rv_hash.set(Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase());'.
     WRITE '@KERNEL } else {'.
