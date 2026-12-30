@@ -9,6 +9,11 @@ CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS hmac_sha1_rfc2202 FOR TESTING RAISING cx_static_check.
     METHODS hmac_sha256_rfc4231 FOR TESTING RAISING cx_static_check.
     METHODS hmac_sha512_rfc4231 FOR TESTING RAISING cx_static_check.
+    METHODS hmac_sha1_all_bytes FOR TESTING RAISING cx_static_check.
+
+    METHODS all_bytes
+      RETURNING
+        VALUE(rv_data) TYPE xstring.
 
 ENDCLASS.
 
@@ -184,6 +189,36 @@ CLASS ltcl_test IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       act = lv_hash
       exp = '87AA7CDEA5EF619D4FF0B4241A1D6CB02379F4E2CE4EC2787AD0B30545E17CDEDAA833B7D6B8A702038B274EAEA3F4E4BE9D914EEB61F1702E696C203A126854' ).
+
+  ENDMETHOD.
+
+  METHOD all_bytes.
+
+    DATA lv_byte TYPE x LENGTH 1.
+
+    DO 256 TIMES.
+      lv_byte = sy-index - 1.
+      CONCATENATE rv_data lv_byte INTO rv_data IN BYTE MODE.
+    ENDDO.
+
+  ENDMETHOD.
+
+* expected value from openssl dgst
+  METHOD hmac_sha1_all_bytes.
+
+    DATA lv_hash TYPE xstring.
+
+    cl_abap_hmac=>calculate_hmac_for_raw(
+      EXPORTING
+        if_algorithm   = 'SHA1'
+        if_key         = '0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B'
+        if_data        = all_bytes( )
+      IMPORTING
+        ef_hmacxstring = lv_hash ).
+
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_hash
+      exp = '3F348725C77989188BE08AEAA721064C321DBCA4' ).
 
   ENDMETHOD.
 
