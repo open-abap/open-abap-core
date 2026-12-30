@@ -14,6 +14,9 @@ CLASS ltcl_fugr DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS cexit_alpha_input_empty FOR TESTING RAISING cx_static_check.
     METHODS cexit_alpha_input_str FOR TESTING RAISING cx_static_check.
     METHODS cexit_alpha_input_str_in FOR TESTING RAISING cx_static_check.
+    METHODS cexit_alpha_input_longer FOR TESTING RAISING cx_static_check.
+    METHODS cexit_alpha_input_literal FOR TESTING RAISING cx_static_check.
+    METHODS cexit_alpha_input_shorter FOR TESTING RAISING cx_static_check.
     METHODS generate_sec_random FOR TESTING RAISING cx_static_check.
     METHODS generate_sec_random_large FOR TESTING RAISING cx_static_check.
     METHODS text_split1 FOR TESTING RAISING cx_static_check.
@@ -447,6 +450,60 @@ CLASS ltcl_fugr IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       act = lv_ret
       exp = '0000000002' ).
+
+  ENDMETHOD.
+
+  METHOD cexit_alpha_input_longer.
+
+    DATA lv_input TYPE c LENGTH 10.
+    DATA lv_output TYPE c LENGTH 18.
+
+    lv_input = '123'.
+
+    CALL FUNCTION 'CONVERSION_EXIT_ALPHA_INPUT'
+      EXPORTING
+        input  = lv_input
+      IMPORTING
+        output = lv_output.
+
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_output
+      exp = '000000000000000123' ).
+
+  ENDMETHOD.
+
+  METHOD cexit_alpha_input_literal.
+
+    DATA lv_output TYPE c LENGTH 10.
+
+    CALL FUNCTION 'CONVERSION_EXIT_ALPHA_INPUT'
+      EXPORTING
+        input  = '10'
+      IMPORTING
+        output = lv_output.
+
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_output
+      exp = '0000000010' ).
+
+  ENDMETHOD.
+
+  METHOD cexit_alpha_input_shorter.
+
+    DATA lv_input TYPE c LENGTH 10.
+    DATA lv_output TYPE c LENGTH 4.
+
+    lv_input = '10'.
+
+    CALL FUNCTION 'CONVERSION_EXIT_ALPHA_INPUT'
+      EXPORTING
+        input  = lv_input
+      IMPORTING
+        output = lv_output.
+
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_output
+      exp = '0010' ).
 
   ENDMETHOD.
 
