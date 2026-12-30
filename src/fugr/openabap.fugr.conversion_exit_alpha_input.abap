@@ -20,16 +20,17 @@ FUNCTION conversion_exit_alpha_input.
 * hmm, perhaps this CONDENSE can be removed?
   CONDENSE lv_tmp.
 
-  DESCRIBE FIELD input TYPE lv_type.
-  IF lv_type = 'g' OR lv_type = 'D'.
-    DESCRIBE FIELD output TYPE lv_type.
-    IF lv_type = 'g' OR lv_type = 'D'.
+* pad to the length of the output, or of the input when the output is a string
+  DESCRIBE FIELD output TYPE lv_type.
+  IF lv_type = 'g'.
+    DESCRIBE FIELD input TYPE lv_type.
+    IF lv_type = 'g'.
       output = input.
       RETURN.
     ENDIF.
-    DESCRIBE FIELD output LENGTH lv_len IN CHARACTER MODE.
-  ELSE.
     DESCRIBE FIELD input LENGTH lv_len IN CHARACTER MODE.
+  ELSE.
+    DESCRIBE FIELD output LENGTH lv_len IN CHARACTER MODE.
   ENDIF.
 
   IF lv_tmp IS INITIAL.
@@ -37,8 +38,10 @@ FUNCTION conversion_exit_alpha_input.
     RETURN.
   ENDIF.
 
-  lv_tmp = repeat( val = '0'
-                   occ = lv_len - strlen( lv_tmp ) ) && lv_tmp.
+  IF strlen( lv_tmp ) < lv_len.
+    lv_tmp = repeat( val = '0'
+                     occ = lv_len - strlen( lv_tmp ) ) && lv_tmp.
+  ENDIF.
 
   output = lv_tmp.
 
