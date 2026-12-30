@@ -20,11 +20,11 @@ FUNCTION conversion_exit_alpha_input.
 * hmm, perhaps this CONDENSE can be removed?
   CONDENSE lv_tmp.
 
-* pad to the length of the output, or of the input when the output is a string or date
+* pad to the length of the output, or of the input when the output is a string
   DESCRIBE FIELD output TYPE lv_type.
-  IF lv_type = 'g' OR lv_type = 'D'.
+  IF lv_type = 'g'.
     DESCRIBE FIELD input TYPE lv_type.
-    IF lv_type = 'g' OR lv_type = 'D'.
+    IF lv_type = 'g'.
       output = input.
       RETURN.
     ENDIF.
