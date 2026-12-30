@@ -59,7 +59,7 @@ CLASS cl_abap_hmac IMPLEMENTATION.
           ef_hashstring = ef_hmacstring ).
     ELSE.
 * Web Crypto (browsers, Node.js 19+) for the SHA family, else the Node.js crypto module
-      WRITE '@KERNEL const toBytes = (hex) => Uint8Array.from(hex.match(/../g) || [], (h) => parseInt(h, 16));'.
+      WRITE '@KERNEL const toBytes = (hex) => Buffer.from(hex, "hex");'.
       WRITE '@KERNEL const web = {sha1: "SHA-1", sha256: "SHA-256", sha384: "SHA-384", sha512: "SHA-512"}[lv_algorithm.get()];'.
       WRITE '@KERNEL if (web !== undefined && globalThis.crypto?.subtle) {'.
       WRITE '@KERNEL   const key = await globalThis.crypto.subtle.importKey("raw", toBytes(if_key.get()), {name: "HMAC", hash: web}, false, ["sign"]);'.

@@ -77,7 +77,15 @@ CLASS cl_sec_sxml_writer IMPLEMENTATION.
     lv_cipher = cbc_cipher( algorithm = algorithm
                             key       = key ).
 
-    WRITE '@KERNEL const toBytes = (hex) => Uint8Array.from(hex.match(/../g) || [], (h) => parseInt(h, 16));'.
+* no Buffer with Web Crypto, browsers do not have it
+    WRITE '@KERNEL const digit = (c) => (c & 15) + (c >> 6) * 9;'.
+    WRITE '@KERNEL const toBytes = (hex) => {'.
+    WRITE '@KERNEL   const bytes = new Uint8Array(hex.length / 2);'.
+    WRITE '@KERNEL   for (let i = 0; i < bytes.length; i++) {'.
+    WRITE '@KERNEL     bytes[i] = digit(hex.charCodeAt(i * 2)) * 16 + digit(hex.charCodeAt(i * 2 + 1));'.
+    WRITE '@KERNEL   }'.
+    WRITE '@KERNEL   return bytes;'.
+    WRITE '@KERNEL };'.
     WRITE '@KERNEL const iv = new Uint8Array(16);'.
     WRITE '@KERNEL let encrypted;'.
     WRITE '@KERNEL if (globalThis.crypto?.subtle) {'.
@@ -104,7 +112,15 @@ CLASS cl_sec_sxml_writer IMPLEMENTATION.
     ASSERT xstrlen( ciphertext ) >= 32.
     ASSERT xstrlen( ciphertext ) MOD 16 = 0.
 
-    WRITE '@KERNEL const toBytes = (hex) => Uint8Array.from(hex.match(/../g) || [], (h) => parseInt(h, 16));'.
+* no Buffer with Web Crypto, browsers do not have it
+    WRITE '@KERNEL const digit = (c) => (c & 15) + (c >> 6) * 9;'.
+    WRITE '@KERNEL const toBytes = (hex) => {'.
+    WRITE '@KERNEL   const bytes = new Uint8Array(hex.length / 2);'.
+    WRITE '@KERNEL   for (let i = 0; i < bytes.length; i++) {'.
+    WRITE '@KERNEL     bytes[i] = digit(hex.charCodeAt(i * 2)) * 16 + digit(hex.charCodeAt(i * 2 + 1));'.
+    WRITE '@KERNEL   }'.
+    WRITE '@KERNEL   return bytes;'.
+    WRITE '@KERNEL };'.
     WRITE '@KERNEL const all = toBytes(ciphertext.get());'.
     WRITE '@KERNEL const iv = all.slice(0, 16);'.
     WRITE '@KERNEL const data = all.slice(16);'.
@@ -145,7 +161,15 @@ CLASS cl_sec_sxml_writer IMPLEMENTATION.
 
 * Web Crypto (browsers, Node.js 19+), else the Node.js crypto module;
 * counter length 128: the whole counter block is incremented, as for the OpenSSL aes-*-ctr ciphers
-    WRITE '@KERNEL const toBytes = (hex) => Uint8Array.from(hex.match(/../g) || [], (h) => parseInt(h, 16));'.
+* no Buffer with Web Crypto, browsers do not have it
+    WRITE '@KERNEL const digit = (c) => (c & 15) + (c >> 6) * 9;'.
+    WRITE '@KERNEL const toBytes = (hex) => {'.
+    WRITE '@KERNEL   const bytes = new Uint8Array(hex.length / 2);'.
+    WRITE '@KERNEL   for (let i = 0; i < bytes.length; i++) {'.
+    WRITE '@KERNEL     bytes[i] = digit(hex.charCodeAt(i * 2)) * 16 + digit(hex.charCodeAt(i * 2 + 1));'.
+    WRITE '@KERNEL   }'.
+    WRITE '@KERNEL   return bytes;'.
+    WRITE '@KERNEL };'.
     WRITE '@KERNEL let decrypted;'.
     WRITE '@KERNEL if (globalThis.crypto?.subtle) {'.
     WRITE '@KERNEL   const js_key = await globalThis.crypto.subtle.importKey("raw", toBytes(key.get()), "AES-CTR", false, ["decrypt"]);'.

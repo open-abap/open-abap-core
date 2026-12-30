@@ -8,6 +8,12 @@ CLASS ltcl_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS cbc_aes128_round_trip FOR TESTING RAISING cx_static_check.
     METHODS cbc_aes256_round_trip FOR TESTING RAISING cx_static_check.
     METHODS cbc_decrypt_nist_xmlenc_pad FOR TESTING RAISING cx_static_check.
+    METHODS crypt_aes_ctr128_all_bytes FOR TESTING RAISING cx_static_check.
+    METHODS cbc_all_bytes_round_trip FOR TESTING RAISING cx_static_check.
+
+    METHODS all_bytes
+      RETURNING
+        VALUE(rv_data) TYPE xstring.
 
 ENDCLASS.
 
@@ -192,6 +198,72 @@ CLASS ltcl_test IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       act = lv_back
       exp = '6BC1BEE22E409F96E93D7E117393172A' ).
+
+  ENDMETHOD.
+
+  METHOD all_bytes.
+
+    DATA lv_byte TYPE x LENGTH 1.
+
+    DO 256 TIMES.
+      lv_byte = sy-index - 1.
+      CONCATENATE rv_data lv_byte INTO rv_data IN BYTE MODE.
+    ENDDO.
+
+  ENDMETHOD.
+
+* expected value from openssl enc -d -aes-128-ctr, piped to sha256sum
+  METHOD crypt_aes_ctr128_all_bytes.
+
+    DATA lv_result TYPE xstring.
+    DATA lv_hash   TYPE xstring.
+
+    cl_sec_sxml_writer=>crypt_aes_ctr(
+      EXPORTING
+        input     = all_bytes( )
+        key       = '000102030405060708090A0B0C0D0E0F'
+        iv        = 'F0F1F2F3F4F5F6F7F8F9FAFBFCFDFEFF'
+        algorithm = cl_sec_sxml_writer=>co_aes128_algorithm
+      IMPORTING
+        result    = lv_result ).
+
+    cl_abap_message_digest=>calculate_hash_for_raw(
+      EXPORTING
+        if_algorithm   = 'SHA256'
+        if_data        = lv_result
+      IMPORTING
+        ef_hashxstring = lv_hash ).
+
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_hash
+      exp = '246956EBC3F041AB7CBD0D837D226B52DB7883E3C121B5748E37FB68CDFFB444' ).
+
+  ENDMETHOD.
+
+  METHOD cbc_all_bytes_round_trip.
+
+    DATA lv_cipher TYPE xstring.
+    DATA lv_plain  TYPE xstring.
+
+    cl_sec_sxml_writer=>encrypt(
+      EXPORTING
+        plaintext  = all_bytes( )
+        key        = '000102030405060708090A0B0C0D0E0F'
+        algorithm  = cl_sec_sxml_writer=>co_aes128_algorithm
+      IMPORTING
+        ciphertext = lv_cipher ).
+
+    cl_sec_sxml_writer=>decrypt(
+      EXPORTING
+        ciphertext = lv_cipher
+        key        = '000102030405060708090A0B0C0D0E0F'
+        algorithm  = cl_sec_sxml_writer=>co_aes128_algorithm
+      IMPORTING
+        plaintext  = lv_plain ).
+
+    cl_abap_unit_assert=>assert_equals(
+      act = lv_plain
+      exp = all_bytes( ) ).
 
   ENDMETHOD.
 
